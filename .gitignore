@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Production builds
+dist/
+build/
+
+# Log files
+*.log
+npm-debug.log*
+
+# Local database files
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+
+# Python virtual environments
+.venv/
+venv/
+__pycache__/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Editor configuration
+.vscode/

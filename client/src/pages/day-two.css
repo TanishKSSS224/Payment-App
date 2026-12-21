@@ -1,0 +1,526 @@
+/* ==============================
+   BASIC RESET
+================================ */
+
+body {
+  margin: 0;
+  display: block;
+}
+
+#root {
+  max-width: none;
+  padding: 0;
+  text-align: left;
+}
+
+.tp,
+.tp * {
+  box-sizing: border-box;
+}
+
+/* ==============================
+   MAIN APPLICATION
+================================ */
+
+.tp {
+  background: #f6f7f1;
+  color: #102f2b;
+  min-height: 100vh;
+
+  font: 16px/1.5 Arial, sans-serif;
+
+  padding: 0 max(5%, (100% - 1120px) / 2);
+}
+
+/* ==============================
+   LINKS
+================================ */
+
+.tp a {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.tp a:hover {
+  text-decoration: underline;
+}
+
+/* ==============================
+   BUTTONS
+================================ */
+
+.tp button,
+.tp .intro a {
+  display: inline-block;
+
+  font: 600 16px Arial;
+
+  border: 0;
+  border-radius: 10px;
+
+  padding: 15px 21px;
+
+  background: #103f37;
+  color: white;
+
+  cursor: pointer;
+}
+
+.tp button:hover,
+.tp .intro a:hover {
+  background: #226358;
+}
+
+/* ==============================
+   FLEXBOX LAYOUT
+================================ */
+
+.tp .bar,
+.tp nav,
+.tp footer,
+.tp article header,
+.tp .item {
+
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  flex-wrap: wrap;
+}
+
+/* ==============================
+   NAVBAR
+================================ */
+
+.tp .bar,
+.tp footer {
+  padding: 22px 0;
+  border-bottom: 1px solid #ccd7d1;
+}
+
+.tp .brand {
+  font-size: 24px;
+  letter-spacing: -1px;
+}
+
+.tp .brand span,
+.tp em,
+.tp strong,
+.tp small {
+  color: #00765f;
+  font-style: normal;
+}
+
+.tp .bar button {
+  display: none;
+}
+
+/* ==============================
+   HERO SECTION
+================================ */
+
+.tp .intro {
+  display: grid;
+
+  grid-template-columns: 1.25fr 1fr;
+
+  gap: 6vw;
+
+  align-items: center;
+
+  padding: clamp(48px, 8vw, 110px) 0;
+}
+
+.tp h1 {
+  font-size: clamp(36px, 5.3vw, 74px);
+
+  line-height: 1.06;
+
+  letter-spacing: -0.055em;
+
+  margin: 22px 0;
+}
+
+.tp p {
+  font-size: 18px;
+
+  max-width: 43ch;
+
+  color: #455e59;
+
+  margin: 16px 0 26px;
+}
+
+.tp small {
+  font: bold 12px monospace;
+
+  letter-spacing: 1px;
+}
+
+/* ==============================
+   PAYMENT CARD
+================================ */
+
+.tp article {
+  background: white;
+
+  padding: clamp(20px, 3vw, 40px);
+
+  border-radius: 24px;
+
+  box-shadow:
+    0 20px 50px #12382d16,
+    8px 8px #b9f3c8;
+}
+
+.tp article small {
+  background: #ddf8ea;
+
+  padding: 6px 10px;
+
+  border-radius: 20px;
+}
+
+.tp .item {
+  padding: 16px 0;
+
+  border-top: 1px solid #e4ece8;
+}
+
+.tp article button {
+  width: 100%;
+
+  margin: 14px 0;
+}
+
+.tp aside {
+  text-align: center;
+
+  font-size: 14px;
+
+  color: #455e59;
+}
+
+/* ==============================
+   HOW IT WORKS
+================================ */
+
+.tp #steps {
+  border-top: 1px solid #ccd7d1;
+
+  padding: 25px 0;
+}
+
+.tp h2 {
+  font-size: 30px;
+
+  letter-spacing: -1px;
+}
+
+.tp .steps {
+  display: grid;
+
+  grid-template-columns: repeat(3, 1fr);
+
+  gap: 30px;
+}
+
+/* ==============================
+   FOOTER
+================================ */
+
+.tp footer {
+  border-top: 1px solid #ccd7d1;
+
+  font-size: 14px;
+}
+
+/* ==============================
+   MOBILE RESPONSIVE DESIGN
+================================ */
+
+@media (max-width: 760px) {
+
+  .tp .intro,
+  .tp .steps {
+
+    grid-template-columns: 1fr;
+
+    gap: 28px;
+  }
+
+  .tp .bar button {
+    display: block;
+  }
+
+  .tp nav {
+    display: none;
+  }
+
+  .tp nav.visible {
+
+    display: flex;
+
+    width: 100%;
+
+    flex-direction: column;
+
+    align-items: flex-start;
+  }
+
+  .tp .steps p {
+    margin: 6px 0;
+  }
+}
+
+/* ===================================
+   TANSI PAY - DAY 3 CHECKOUT
+=================================== */
+
+.tp #checkout .checkout-product {
+  margin: 24px 0;
+}
+
+.tp #checkout .checkout-product h3 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  margin: 0 0 6px;
+}
+
+.tp #checkout .checkout-product p {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0;
+}
+
+.tp #checkout .checkout-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.tp #checkout .item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.tp #checkout input {
+  width: 90px;
+  padding: 12px;
+  border: 1px solid #dbe3ed;
+  border-radius: 10px;
+  outline: none;
+  background: #ffffff;
+  color: #172033;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  transition: 0.25s ease;
+  box-sizing: border-box;
+}
+
+.tp #checkout input:focus {
+  border-color: #635bff;
+  box-shadow: 0 0 0 4px rgba(99, 91, 255, 0.12);
+}
+
+.tp #checkout .checkout-divider {
+  height: 1px;
+  width: 100%;
+  background: #e2e8f0;
+  margin: 4px 0;
+}
+
+/* Status badges */
+
+.tp #checkout .checkout-pending {
+  display: inline-flex;
+  align-items: center;
+  background: #fff7ed;
+  color: #b45309;
+  padding: 6px 12px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tp #checkout .checkout-ready {
+  display: inline-flex;
+  align-items: center;
+  background: #ecfdf5;
+  color: #047857;
+  padding: 6px 12px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Total amount */
+
+.tp #checkout .checkout-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  background: #f5f7ff;
+  border: 1px solid #e0e7ff;
+  border-radius: 14px;
+  color: #334155;
+}
+
+.tp #checkout .checkout-total span {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.tp #checkout .checkout-total strong {
+  color: #4338ca;
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -0.6px;
+}
+
+/* Buttons */
+
+.tp #checkout .checkout-form button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 15px 20px;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.25s ease;
+  margin: 0;
+}
+
+.tp #checkout .checkout-form .checkout-submit {
+  background: linear-gradient(
+    135deg,
+    #635bff,
+    #4338ca
+  );
+
+  color: #ffffff;
+}
+
+.tp #checkout .checkout-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(99, 91, 255, 0.25);
+}
+
+.tp #checkout .checkout-form .checkout-reset {
+  background: #f8fafc;
+  color: #334155;
+  border: 1px solid #e2e8f0;
+}
+
+.tp #checkout .checkout-reset:hover {
+  background: #e2e8f0;
+}
+
+.tp #checkout .checkout-form button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Error message */
+
+.tp #checkout .checkout-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  padding: 13px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Success message */
+
+.tp #checkout .checkout-success {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+  padding: 13px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Loading spinner */
+
+.tp #checkout .checkout-spinner {
+  width: 17px;
+  height: 17px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: checkoutSpin 0.7s linear infinite;
+}
+
+@keyframes checkoutSpin {
+
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+
+}
+
+.tp #checkout aside {
+  margin-top: 18px;
+  color: #64748b;
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* Mobile responsive design */
+
+@media (max-width: 480px) {
+
+  .tp #checkout input {
+    width: 75px;
+    padding: 10px;
+  }
+
+  .tp #checkout .checkout-total {
+    padding: 14px;
+  }
+
+  .tp #checkout .checkout-total strong {
+    font-size: 19px;
+  }
+
+  .tp #checkout .checkout-form button {
+    font-size: 14px;
+    padding: 14px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .tp #checkout .checkout-spinner {
+    animation: none;
+  }
+
+}
