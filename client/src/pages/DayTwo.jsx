@@ -1,9 +1,6 @@
 import Navbar from '../components/Navbar'
-
 import Footer from '../components/Footer'
-
 import Checkout from './Checkout'
-
 import './day-two.css'
 
 export default function DayTwo() {
@@ -12,9 +9,13 @@ export default function DayTwo() {
 
     <div className="tp" id="home">
 
+      {/* Navbar */}
+
       <Navbar />
 
       <main>
+
+        {/* Hero Section */}
 
         <section className="intro">
 
@@ -40,8 +41,8 @@ export default function DayTwo() {
 
               Explore a modern payment gateway simulator
               with real-time checkout calculations,
-              backend validation and a simple
-              developer experience.
+              backend validation, unique order creation
+              and a simple developer experience.
 
             </p>
 
@@ -53,9 +54,13 @@ export default function DayTwo() {
 
           </div>
 
+          {/* Checkout Component */}
+
           <Checkout />
 
         </section>
+
+        {/* How Checkout Works */}
 
         <section id="steps">
 
@@ -66,6 +71,8 @@ export default function DayTwo() {
           </h2>
 
           <div className="steps">
+
+            {/* Step 1 */}
 
             <div>
 
@@ -78,11 +85,14 @@ export default function DayTwo() {
               <p>
 
                 Select the quantity of products
-                you want to purchase.
+                you want to purchase from the
+                checkout section.
 
               </p>
 
             </div>
+
+            {/* Step 2 */}
 
             <div>
 
@@ -94,25 +104,29 @@ export default function DayTwo() {
 
               <p>
 
-                Our backend validates the request
-                and calculates the total amount.
+                Our backend validates your quantity
+                and calculates the total amount
+                using the product price.
 
               </p>
 
             </div>
 
+            {/* Step 3 */}
+
             <div>
 
               <small>
 
-                03 / REVIEW
+                03 / CREATE ORDER
 
               </small>
 
               <p>
 
-                Review the calculated amount
-                and reset the checkout whenever needed.
+                Confirm your calculated amount,
+                generate a unique order ID and
+                review the pending payment status.
 
               </p>
 
@@ -123,6 +137,8 @@ export default function DayTwo() {
         </section>
 
       </main>
+
+      {/* Footer */}
 
       <Footer />
 

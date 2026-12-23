@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import CreateOrder from './CreateOrder'
 
 export default function Checkout() {
 
@@ -32,7 +33,7 @@ export default function Checkout() {
 
     event.preventDefault()
 
-    if (busy) {
+    if (busy || result) {
       return
     }
 
@@ -45,12 +46,13 @@ export default function Checkout() {
       quantity > 5
     ) {
 
-      setError('Please enter a quantity between 1 and 5.')
+      setError(
+        'Please enter a quantity between 1 and 5.'
+      )
 
       setResult(null)
 
       return
-
     }
 
     setBusy(true)
@@ -83,13 +85,15 @@ export default function Checkout() {
         }
       )
 
-      // Convert backend response into JavaScript
+      // Convert response into JavaScript
       const data = await response.json()
 
-      // Handle unsuccessful responses
+      // Validate backend response
       if (
         !response.ok ||
+        !data.success ||
         data.status !== 'PREVIEW' ||
+        data.quantity !== quantity ||
         !Number.isSafeInteger(data.totalPaise)
       ) {
 
@@ -98,7 +102,6 @@ export default function Checkout() {
         )
 
         return
-
       }
 
       // Store successful result
@@ -117,7 +120,6 @@ export default function Checkout() {
       setBusy(false)
 
     }
-
   }
 
   // Reset checkout
@@ -131,6 +133,11 @@ export default function Checkout() {
 
   }
 
+  // Check whether preview is valid
+  const previewReady =
+    result?.status === 'PREVIEW' &&
+    result.quantity === Number(qty)
+
   return (
 
     <article
@@ -138,6 +145,8 @@ export default function Checkout() {
       tabIndex="-1"
       aria-label="Checkout"
     >
+
+      {/* Checkout header */}
 
       <header>
 
@@ -147,6 +156,8 @@ export default function Checkout() {
 
       </header>
 
+      {/* Product details */}
+
       <div className="checkout-product">
 
         <h3>Design Toolkit</h3>
@@ -154,6 +165,8 @@ export default function Checkout() {
         <p>Premium digital design resources</p>
 
       </div>
+
+      {/* Product price */}
 
       <div className="item">
 
@@ -163,10 +176,14 @@ export default function Checkout() {
 
       </div>
 
+      {/* Checkout form */}
+
       <form
         className="checkout-form"
         onSubmit={submit}
       >
+
+        {/* Quantity input */}
 
         <label className="item">
 
@@ -204,6 +221,8 @@ export default function Checkout() {
 
         <div className="checkout-divider"></div>
 
+        {/* Currency */}
+
         <div className="item">
 
           <span>Currency</span>
@@ -212,13 +231,15 @@ export default function Checkout() {
 
         </div>
 
+        {/* Preview status */}
+
         <div className="item">
 
-          <span>Status</span>
+          <span>Preview status</span>
 
           <span
             className={
-              result
+              previewReady
                 ? 'checkout-ready'
                 : 'checkout-pending'
             }
@@ -227,7 +248,7 @@ export default function Checkout() {
             {
               busy
                 ? 'Processing'
-                : result
+                : previewReady
                 ? 'Preview ready'
                 : 'Pending'
             }
@@ -235,6 +256,8 @@ export default function Checkout() {
           </span>
 
         </div>
+
+        {/* Total amount */}
 
         <div
           className="checkout-total"
@@ -248,7 +271,7 @@ export default function Checkout() {
             {
               busy
                 ? 'Checking...'
-                : result
+                : previewReady
                 ? formatAmount(result.totalPaise)
                 : '—'
             }
@@ -256,6 +279,8 @@ export default function Checkout() {
           </strong>
 
         </div>
+
+        {/* Error message */}
 
         {
           error && (
@@ -272,8 +297,10 @@ export default function Checkout() {
           )
         }
 
+        {/* Success message */}
+
         {
-          result && (
+          previewReady && (
 
             <div className="checkout-success">
 
@@ -284,35 +311,63 @@ export default function Checkout() {
           )
         }
 
-        <button
+        {/* Calculate Amount Button */}
 
-          type="submit"
+        {
+          !previewReady && (
 
-          className="checkout-submit"
+            <button
 
-          disabled={busy}
+              type="submit"
 
-        >
+              className="checkout-submit"
 
-          {
-            busy ? (
+              disabled={busy}
 
-              <>
+            >
 
-                <span className="checkout-spinner"></span>
+              {
+                busy ? (
 
-                Calculating...
+                  <>
 
-              </>
+                    <span
+                      className="checkout-spinner"
+                    ></span>
 
-            ) : (
+                    Calculating...
 
-              'Calculate Amount'
+                  </>
 
-            )
-          }
+                ) : (
 
-        </button>
+                  'Calculate Amount'
+
+                )
+              }
+
+            </button>
+
+          )
+        }
+
+        {/* DAY 4 - CREATE ORDER */}
+
+        {
+          previewReady && (
+
+            <CreateOrder
+
+              key={result.quantity}
+
+              quantity={result.quantity}
+
+            />
+
+          )
+        }
+
+        {/* Reset Checkout Button */}
 
         <button
 
@@ -331,6 +386,8 @@ export default function Checkout() {
         </button>
 
       </form>
+
+      {/* Sandbox information */}
 
       <aside>
 
