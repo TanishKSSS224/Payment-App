@@ -1,157 +1,346 @@
 import { randomUUID } from 'node:crypto'
 
-// Temporary order storage
+import { sql } from './configs/neon.js'
 
-const orders = new Map()
+// ========================================
+// FORMAT DATABASE ORDER
+// ========================================
 
-// Temporary idempotency key storage
+function formatOrder(row) {
 
-const requests = new Map()
+    return {
 
-// ==================================
-// CREATE ORDER CONTROLLER
-// ==================================
+        id: row.id,
 
-export function createOrder(req, res) {
+        quantity: row.quantity,
 
-  // Extract quantity
+        unitPaise: row.unit_paise,
 
-  const quantity = req.body?.quantity
+        totalPaise: row.total_paise,
 
-  // Validate quantity
+        currency: row.currency,
 
-  if (
+        status: row.status,
 
-    !Number.isInteger(quantity) ||
+        createdAt: row.created_at,
 
-    quantity < 1 ||
-
-    quantity > 5
-
-  ) {
-
-    return res.status(400).json({
-
-      success: false,
-
-      message: "Enter a whole number from 1 to 5."
-
-    })
-
-  }
-
-  // Read idempotency key
-
-  const key = req.get('Idempotency-Key')
-
-  // Check whether request already exists
-
-  if (key && requests.has(key)) {
-
-    const previousOrderId = requests.get(key)
-
-    const previousOrder = orders.get(previousOrderId)
-
-    // Check whether quantity was changed
-
-    if (previousOrder.quantity !== quantity) {
-
-      return res.status(409).json({
-
-        success: false,
-
-        message: "Use a new key for a new quantity."
-
-      })
+        updatedAt: row.updated_at
 
     }
 
-    // Return existing order
+}
 
-    return res.status(200).json({
+// ========================================
+// CREATE ORDER
+// ========================================
 
-      success: true,
+export async function createOrder(req, res) {
 
-      message: "Existing order returned.",
+    try {
 
-      order: previousOrder
+        // Extract quantity
 
-    })
+        const quantity = req.body?.quantity
 
-  }
+        // Validate quantity
 
-  // Product price in paise
+        if (
 
-  const unitPaise = 50000
+            !Number.isInteger(quantity) ||
 
-  // Calculate total amount
+            quantity < 1 ||
 
-  const totalPaise = unitPaise * quantity
+            quantity > 5
 
-  // Generate unique order ID
+        ) {
 
-  const orderId = 'ord_' + randomUUID()
+            return res.status(400).json({
 
-  // Create order object
+                success: false,
 
-  const order = {
+                message: "Enter a whole number from 1 to 5."
 
-    id: orderId,
+            })
 
-    quantity: quantity,
+        }
 
-    unitPaise: unitPaise,
+        // Read idempotency key
 
-    totalPaise: totalPaise,
+        const key = req.get('Idempotency-Key')
 
-    currency: "INR",
+        // Validate key if supplied
 
-    status: "PENDING",
+        if (
 
-    createdAt: new Date().toISOString()
+            key !== undefined &&
 
-  }
+            (
+                key.trim().length === 0 ||
 
-  // Store order in Map
+                key.length > 128
+            )
 
-  orders.set(orderId, order)
+        ) {
 
-  // Store idempotency key
+            return res.status(400).json({
 
-  if (key) {
+                success: false,
 
-    requests.set(key, orderId)
+                message: "Invalid idempotency key."
 
-  }
+            })
 
-  // Display development information
+        }
 
-  console.log('----------------------------------------')
+        // Product price in paise
 
-  console.log('NEW ORDER CREATED')
+        const unitPaise = 50000
 
-  console.log('Order ID:', order.id)
+        // Calculate total amount
 
-  console.log('Quantity:', order.quantity)
+        const totalPaise = unitPaise * quantity
 
-  console.log('Amount:', order.totalPaise / 100, 'INR')
+        // Generate unique order ID
 
-  console.log('Status:', order.status)
+        const orderId = 'ord_' + randomUUID()
 
-  console.log('Created At:', order.createdAt)
+        // Insert order into PostgreSQL
 
-  console.log('----------------------------------------')
+        const inserted = await sql`
 
-  // Return successful response
+            INSERT INTO public.sandbox_orders (
 
-  return res.status(201).json({
+                id,
 
-    success: true,
+                quantity,
 
-    message: "Order created successfully.",
+                unit_paise,
 
-    order: order
+                total_paise,
 
-  })
+                currency,
+
+                status,
+
+                idempotency_key
+
+            )
+
+            VALUES (
+
+                ${orderId},
+
+                ${quantity},
+
+                ${unitPaise},
+
+                ${totalPaise},
+
+                'INR',
+
+                'PENDING',
+
+                ${key ?? null}
+
+            )
+
+            ON CONFLICT (idempotency_key)
+
+            DO NOTHING
+
+            RETURNING *
+
+        `
+
+        // New order created
+
+        if (inserted.length > 0) {
+
+            const order = formatOrder(inserted[0])
+
+            console.log('----------------------------------------')
+
+            console.log('NEW ORDER SAVED IN DATABASE')
+
+            console.log('Order ID:', order.id)
+
+            console.log('Quantity:', order.quantity)
+
+            console.log('Amount:', order.totalPaise / 100)
+
+            console.log('Status:', order.status)
+
+            console.log('----------------------------------------')
+
+            return res.status(201).json({
+
+                success: true,
+
+                message: "Order created successfully.",
+
+                order: order
+
+            })
+
+        }
+
+        // Retrieve previous order for duplicate request
+
+        const existing = await sql`
+
+            SELECT *
+
+            FROM public.sandbox_orders
+
+            WHERE idempotency_key = ${key}
+
+            LIMIT 1
+
+        `
+
+        // Handle unexpected missing order
+
+        if (existing.length === 0) {
+
+            return res.status(503).json({
+
+                success: false,
+
+                message: "Unable to retrieve order. Retry with the same key."
+
+            })
+
+        }
+
+        const previousOrder = existing[0]
+
+        // Check conflicting quantity
+
+        if (previousOrder.quantity !== quantity) {
+
+            return res.status(409).json({
+
+                success: false,
+
+                message: "Use a new key for a new quantity."
+
+            })
+
+        }
+
+        // Return previously created order
+
+        return res.status(200).json({
+
+            success: true,
+
+            message: "Existing order returned.",
+
+            order: formatOrder(previousOrder)
+
+        })
+
+    } catch (error) {
+
+        console.error(
+            "Create order database error:",
+            error.code || error.name
+        )
+
+        return res.status(500).json({
+
+            success: false,
+
+            message: "Unable to create order. Please retry."
+
+        })
+
+    }
+
+}
+
+// ========================================
+// GET ORDER BY ID
+// ========================================
+
+export async function getOrderById(req, res) {
+
+    try {
+
+        const orderId = req.params.id
+
+        // Validate order ID format
+
+        const pattern =
+            /^ord_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+        if (!pattern.test(orderId)) {
+
+            return res.status(400).json({
+
+                success: false,
+
+                message: "Invalid order ID format."
+
+            })
+
+        }
+
+        // Find order in PostgreSQL
+
+        const result = await sql`
+
+            SELECT *
+
+            FROM public.sandbox_orders
+
+            WHERE id = ${orderId}
+
+            LIMIT 1
+
+        `
+
+        // Order does not exist
+
+        if (result.length === 0) {
+
+            return res.status(404).json({
+
+                success: false,
+
+                message: "Order not found."
+
+            })
+
+        }
+
+        // Return order details
+
+        return res.status(200).json({
+
+            success: true,
+
+            message: "Order retrieved successfully.",
+
+            order: formatOrder(result[0])
+
+        })
+
+    } catch (error) {
+
+        console.error(
+            "Get order database error:",
+            error.code || error.name
+        )
+
+        return res.status(500).json({
+
+            success: false,
+
+            message: "Unable to retrieve order."
+
+        })
+
+    }
 
 }

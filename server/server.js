@@ -1,9 +1,24 @@
 import express from 'express'
+
 import cors from 'cors'
+
 import 'dotenv/config'
 
 import { preview } from './checkout.mjs'
-import { createOrder } from './orders.mjs'
+
+import {
+
+    createOrder,
+
+    getOrderById
+
+} from './orders.mjs'
+
+import {
+
+    checkDatabase
+
+} from './configs/neon.js'
 
 // Create Express application
 
@@ -11,179 +26,326 @@ const app = express()
 
 // Port configuration
 
-const PORT = process.env.PORT || 3000
+const PORT = Number(process.env.PORT) || 3000
 
-// CORS configuration
+// ========================================
+// CORS CONFIGURATION
+// ========================================
 
 app.use(
 
-  cors({
+    cors({
 
-    origin:
-      process.env.CLIENT_URL ||
-      'http://localhost:5173',
+        origin:
 
-    methods: [
-      'GET',
-      'POST',
-      'OPTIONS'
-    ],
+            process.env.CLIENT_URL ||
 
-    allowedHeaders: [
-      'Content-Type',
-      'Idempotency-Key'
-    ]
+            'http://localhost:5173',
 
-  })
+        methods: [
 
-)
+            'GET',
 
-// Parse incoming JSON data
+            'POST',
 
-app.use(express.json())
+            'OPTIONS'
 
-// ==================================
-// HOME API
-// ==================================
+        ],
 
-app.get('/', (req, res) => {
+        allowedHeaders: [
 
-  res.status(200).json({
+            'Content-Type',
 
-    success: true,
+            'Idempotency-Key'
 
-    message: "Welcome to TANSI Pay",
-
-    version: "1.0.0",
-
-    mode: "SANDBOX"
-
-  })
-
-})
-
-// ==================================
-// HEALTH CHECK API
-// ==================================
-
-app.get('/api/health', (req, res) => {
-
-  res.status(200).json({
-
-    success: true,
-
-    message: "TANSI Pay backend is running",
-
-    status: "ONLINE",
-
-    timestamp: new Date().toISOString()
-
-  })
-
-})
-
-// ==================================
-// DAY 3 - CHECKOUT PREVIEW API
-// ==================================
-
-app.post(
-  '/api/checkout/preview',
-  preview
-)
-
-// ==================================
-// DAY 4 - ORDER CREATION API
-// ==================================
-
-app.post(
-  '/api/orders',
-  createOrder
-)
-
-// ==================================
-// HANDLE UNKNOWN ROUTES
-// ==================================
-
-app.use((req, res) => {
-
-  res.status(404).json({
-
-    success: false,
-
-    message: "API route not found"
-
-  })
-
-})
-
-// ==================================
-// GLOBAL ERROR HANDLER
-// ==================================
-
-app.use((err, req, res, next) => {
-
-  if (res.headersSent) {
-
-    return next(err)
-
-  }
-
-  // Handle invalid JSON
-
-  if (err.type === 'entity.parse.failed') {
-
-    return res.status(400).json({
-
-      success: false,
-
-      message: "Invalid JSON format"
+        ]
 
     })
 
-  }
+)
 
-  // Handle unexpected errors
+// Parse JSON body
 
-  console.error("Server Error:", err.message)
+app.use(
 
-  return res.status(500).json({
+    express.json({
 
-    success: false,
+        limit: '20kb'
 
-    message: "Internal server error"
+    })
 
-  })
+)
+
+// ========================================
+// HOME API
+// ========================================
+
+app.get('/', (req, res) => {
+
+    return res.status(200).json({
+
+        success: true,
+
+        message: "Welcome to TANSI Pay",
+
+        version: "1.1.0",
+
+        mode: "SANDBOX"
+
+    })
 
 })
 
-// ==================================
+// ========================================
+// HEALTH CHECK API
+// ========================================
+
+app.get('/api/health', (req, res) => {
+
+    return res.status(200).json({
+
+        success: true,
+
+        message: "TANSI Pay backend is running",
+
+        status: "ONLINE",
+
+        timestamp: new Date().toISOString()
+
+    })
+
+})
+
+// ========================================
+// DATABASE HEALTH API
+// ========================================
+
+app.get('/api/db-health', async (req, res) => {
+
+    try {
+
+        const database = await checkDatabase()
+
+        if (!database.table_exists) {
+
+            return res.status(503).json({
+
+                success: false,
+
+                message: "Orders table unavailable."
+
+            })
+
+        }
+
+        return res.status(200).json({
+
+            success: true,
+
+            database: "CONNECTED",
+
+            ordersTable: "AVAILABLE",
+
+            timestamp: new Date().toISOString()
+
+        })
+
+    } catch (error) {
+
+        console.error(
+            "Database health error:",
+            error.code || error.name
+        )
+
+        return res.status(503).json({
+
+            success: false,
+
+            database: "UNAVAILABLE",
+
+            message: "Database connection failed."
+
+        })
+
+    }
+
+})
+
+// ========================================
+// DAY 3 - CHECKOUT PREVIEW
+// ========================================
+
+app.post(
+
+    '/api/checkout/preview',
+
+    preview
+
+)
+
+// ========================================
+// DAY 4 AND 5 - CREATE ORDER
+// ========================================
+
+app.post(
+
+    '/api/orders',
+
+    createOrder
+
+)
+
+// ========================================
+// DAY 5 - GET ORDER BY ID
+// ========================================
+
+app.get(
+
+    '/api/orders/:id',
+
+    getOrderById
+
+)
+
+// ========================================
+// UNKNOWN ROUTES
+// ========================================
+
+app.use((req, res) => {
+
+    return res.status(404).json({
+
+        success: false,
+
+        message: "API route not found"
+
+    })
+
+})
+
+// ========================================
+// GLOBAL ERROR HANDLER
+// ========================================
+
+app.use((err, req, res, next) => {
+
+    if (res.headersSent) {
+
+        return next(err)
+
+    }
+
+    if (err.type === 'entity.parse.failed') {
+
+        return res.status(400).json({
+
+            success: false,
+
+            message: "Invalid JSON format"
+
+        })
+
+    }
+
+    if (err.type === 'entity.too.large') {
+
+        return res.status(413).json({
+
+            success: false,
+
+            message: "Request body is too large."
+
+        })
+
+    }
+
+    console.error(
+        "Server error:",
+        err.code || err.name
+    )
+
+    return res.status(500).json({
+
+        success: false,
+
+        message: "Internal server error"
+
+    })
+
+})
+
+// ========================================
 // START SERVER
-// ==================================
+// ========================================
 
-app.listen(PORT, () => {
+async function startServer() {
 
-  console.log('----------------------------------------')
+    try {
 
-  console.log('          TANSI PAY SERVER')
+        console.log('Connecting to Neon PostgreSQL...')
 
-  console.log('----------------------------------------')
+        const database = await checkDatabase()
 
-  console.log(`Server running on port ${PORT}`)
+        if (!database.table_exists) {
 
-  console.log(`Backend: http://localhost:${PORT}`)
+            console.error(
+                "Orders table missing. Execute day5-orders.sql first."
+            )
 
-  console.log('Health API: Ready')
+            process.exitCode = 1
 
-  console.log('Checkout Preview API: Ready')
+            return
 
-  console.log('Order Creation API: Ready')
+        }
 
-  console.log('Storage: In-Memory Map')
+        app.listen(PORT, () => {
 
-  console.log('Payment Mode: Sandbox')
+            console.log('----------------------------------------')
 
-  console.log('Environment: Development')
+            console.log('          TANSI PAY SERVER')
 
-  console.log('----------------------------------------')
+            console.log('----------------------------------------')
 
-})
+            console.log(`Server running on port ${PORT}`)
+
+            console.log(`Backend: http://localhost:${PORT}`)
+
+            console.log('Database: Neon PostgreSQL')
+
+            console.log('Database connection: Successful')
+
+            console.log('Orders table: Available')
+
+            console.log('Health API: Ready')
+
+            console.log('Checkout Preview API: Ready')
+
+            console.log('Order Creation API: Ready')
+
+            console.log('Order Retrieval API: Ready')
+
+            console.log('Payment Mode: Sandbox')
+
+            console.log('----------------------------------------')
+
+        })
+
+    } catch (error) {
+
+        console.error('----------------------------------------')
+
+        console.error('DATABASE CONNECTION FAILED')
+
+        console.error('Error:', error.code || error.name)
+
+        console.error('Run node test-db.mjs for diagnosis.')
+
+        console.error('----------------------------------------')
+
+        process.exitCode = 1
+
+    }
+
+}
+
+startServer() 
