@@ -20,17 +20,17 @@ import {
 
 } from './configs/neon.js'
 
+import { dashboard } from './dashboard.mjs'
+
 // Create Express application
 
 const app = express()
 
-// Port configuration
-
 const PORT = Number(process.env.PORT) || 3000
 
-// ========================================
+// =======================================
 // CORS CONFIGURATION
-// ========================================
+// =======================================
 
 app.use(
 
@@ -64,7 +64,7 @@ app.use(
 
 )
 
-// Parse JSON body
+// Parse JSON requests
 
 app.use(
 
@@ -76,9 +76,9 @@ app.use(
 
 )
 
-// ========================================
+// =======================================
 // HOME API
-// ========================================
+// =======================================
 
 app.get('/', (req, res) => {
 
@@ -86,19 +86,19 @@ app.get('/', (req, res) => {
 
         success: true,
 
-        message: "Welcome to TANSI Pay",
+        message: 'Welcome to TANSI Pay',
 
-        version: "1.1.0",
+        version: '1.2.0',
 
-        mode: "SANDBOX"
+        mode: 'SANDBOX'
 
     })
 
 })
 
-// ========================================
-// HEALTH CHECK API
-// ========================================
+// =======================================
+// HEALTH API
+// =======================================
 
 app.get('/api/health', (req, res) => {
 
@@ -106,9 +106,9 @@ app.get('/api/health', (req, res) => {
 
         success: true,
 
-        message: "TANSI Pay backend is running",
+        message: 'TANSI Pay backend is running',
 
-        status: "ONLINE",
+        status: 'ONLINE',
 
         timestamp: new Date().toISOString()
 
@@ -116,9 +116,9 @@ app.get('/api/health', (req, res) => {
 
 })
 
-// ========================================
+// =======================================
 // DATABASE HEALTH API
-// ========================================
+// =======================================
 
 app.get('/api/db-health', async (req, res) => {
 
@@ -132,7 +132,7 @@ app.get('/api/db-health', async (req, res) => {
 
                 success: false,
 
-                message: "Orders table unavailable."
+                message: 'Orders table unavailable.'
 
             })
 
@@ -142,9 +142,9 @@ app.get('/api/db-health', async (req, res) => {
 
             success: true,
 
-            database: "CONNECTED",
+            database: 'CONNECTED',
 
-            ordersTable: "AVAILABLE",
+            ordersTable: 'AVAILABLE',
 
             timestamp: new Date().toISOString()
 
@@ -153,17 +153,20 @@ app.get('/api/db-health', async (req, res) => {
     } catch (error) {
 
         console.error(
-            "Database health error:",
+
+            'Database health error:',
+
             error.code || error.name
+
         )
 
         return res.status(503).json({
 
             success: false,
 
-            database: "UNAVAILABLE",
+            database: 'UNAVAILABLE',
 
-            message: "Database connection failed."
+            message: 'Database connection failed.'
 
         })
 
@@ -171,9 +174,9 @@ app.get('/api/db-health', async (req, res) => {
 
 })
 
-// ========================================
-// DAY 3 - CHECKOUT PREVIEW
-// ========================================
+// =======================================
+// DAY 3 - CHECKOUT API
+// =======================================
 
 app.post(
 
@@ -183,9 +186,9 @@ app.post(
 
 )
 
-// ========================================
-// DAY 4 AND 5 - CREATE ORDER
-// ========================================
+// =======================================
+// DAY 4 AND 5 - CREATE ORDER API
+// =======================================
 
 app.post(
 
@@ -195,9 +198,9 @@ app.post(
 
 )
 
-// ========================================
-// DAY 5 - GET ORDER BY ID
-// ========================================
+// =======================================
+// DAY 5 - GET ORDER API
+// =======================================
 
 app.get(
 
@@ -207,9 +210,21 @@ app.get(
 
 )
 
-// ========================================
+// =======================================
+// DAY 6 - DASHBOARD API
+// =======================================
+
+app.get(
+
+    '/api/dashboard',
+
+    dashboard
+
+)
+
+// =======================================
 // UNKNOWN ROUTES
-// ========================================
+// =======================================
 
 app.use((req, res) => {
 
@@ -217,15 +232,15 @@ app.use((req, res) => {
 
         success: false,
 
-        message: "API route not found"
+        message: 'API route not found.'
 
     })
 
 })
 
-// ========================================
+// =======================================
 // GLOBAL ERROR HANDLER
-// ========================================
+// =======================================
 
 app.use((err, req, res, next) => {
 
@@ -241,7 +256,7 @@ app.use((err, req, res, next) => {
 
             success: false,
 
-            message: "Invalid JSON format"
+            message: 'Invalid JSON format.'
 
         })
 
@@ -253,30 +268,33 @@ app.use((err, req, res, next) => {
 
             success: false,
 
-            message: "Request body is too large."
+            message: 'Request body is too large.'
 
         })
 
     }
 
     console.error(
-        "Server error:",
+
+        'Server error:',
+
         err.code || err.name
+
     )
 
     return res.status(500).json({
 
         success: false,
 
-        message: "Internal server error"
+        message: 'Internal server error.'
 
     })
 
 })
 
-// ========================================
+// =======================================
 // START SERVER
-// ========================================
+// =======================================
 
 async function startServer() {
 
@@ -289,7 +307,9 @@ async function startServer() {
         if (!database.table_exists) {
 
             console.error(
-                "Orders table missing. Execute day5-orders.sql first."
+
+                'Orders table missing. Run day5-orders.sql.'
+
             )
 
             process.exitCode = 1
@@ -298,7 +318,7 @@ async function startServer() {
 
         }
 
-        app.listen(PORT, () => {
+        app.listen(PORT, '127.0.0.1', () => {
 
             console.log('----------------------------------------')
 
@@ -308,7 +328,7 @@ async function startServer() {
 
             console.log(`Server running on port ${PORT}`)
 
-            console.log(`Backend: http://localhost:${PORT}`)
+            console.log(`Backend: http://127.0.0.1:${PORT}`)
 
             console.log('Database: Neon PostgreSQL')
 
@@ -318,11 +338,13 @@ async function startServer() {
 
             console.log('Health API: Ready')
 
-            console.log('Checkout Preview API: Ready')
+            console.log('Checkout API: Ready')
 
             console.log('Order Creation API: Ready')
 
             console.log('Order Retrieval API: Ready')
+
+            console.log('Merchant Dashboard API: Ready')
 
             console.log('Payment Mode: Sandbox')
 
@@ -332,15 +354,17 @@ async function startServer() {
 
     } catch (error) {
 
-        console.error('----------------------------------------')
-
         console.error('DATABASE CONNECTION FAILED')
 
-        console.error('Error:', error.code || error.name)
+        console.error(
 
-        console.error('Run node test-db.mjs for diagnosis.')
+            'Error:',
 
-        console.error('----------------------------------------')
+            error.code || error.name
+
+        )
+
+        console.error('Run node test-db.mjs')
 
         process.exitCode = 1
 
@@ -348,4 +372,4 @@ async function startServer() {
 
 }
 
-startServer() 
+startServer()

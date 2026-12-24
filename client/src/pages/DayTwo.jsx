@@ -1,149 +1,163 @@
 import Navbar from '../components/Navbar'
+
 import Footer from '../components/Footer'
+
 import Checkout from './Checkout'
+
+import Dashboard from './Dashboard'
+
 import './day-two.css'
 
 export default function DayTwo() {
 
-  return (
+    return (
 
-    <div className="tp" id="home">
+        <div className="tp" id="home">
 
-      {/* Navbar */}
+            {/* Navbar */}
 
-      <Navbar />
+            <Navbar />
 
-      <main>
+            <main>
 
-        {/* Hero Section */}
+                {/* Hero Section */}
 
-        <section className="intro">
+                <section className="intro">
 
-          <div>
+                    <div>
 
-            <small>
+                        <small>
 
-              DEVELOPER SANDBOX
+                            DEVELOPER SANDBOX
 
-            </small>
+                        </small>
 
-            <h1>
+                        <h1>
 
-              Experience smarter
+                            Experience smarter
 
-              <br />
+                            <br />
 
-              <em>Payments.</em>
+                            <em>Payments.</em>
 
-            </h1>
+                        </h1>
 
-            <p>
+                        <p>
 
-              Explore a modern payment gateway simulator
-              with real-time checkout calculations,
-              backend validation, unique order creation
-              and a simple developer experience.
+                            Create orders, explore checkout
+                            workflows and monitor payment
+                            activity through a unified
+                            merchant dashboard.
 
-            </p>
+                        </p>
 
-            <a href="#checkout">
+                        <a href="#checkout">
 
-              Try Checkout
+                            Try Checkout
 
-            </a>
+                        </a>
 
-          </div>
+                        <a
 
-          {/* Checkout Component */}
+                            href="#dashboard"
 
-          <Checkout />
+                            className="dashboard-link"
 
-        </section>
+                        >
 
-        {/* How Checkout Works */}
+                            View Dashboard
 
-        <section id="steps">
+                        </a>
 
-          <h2>
+                    </div>
 
-            How the checkout works
+                    {/* Existing Checkout */}
 
-          </h2>
+                    <Checkout />
 
-          <div className="steps">
+                </section>
 
-            {/* Step 1 */}
+                {/* Day 6 Merchant Dashboard */}
 
-            <div>
+                <Dashboard />
 
-              <small>
+                {/* How Checkout Works */}
 
-                01 / SELECT
+                <section id="steps">
 
-              </small>
+                    <h2>
 
-              <p>
+                        How the checkout works
 
-                Select the quantity of products
-                you want to purchase from the
-                checkout section.
+                    </h2>
 
-              </p>
+                    <div className="steps">
 
-            </div>
+                        <div>
 
-            {/* Step 2 */}
+                            <small>
 
-            <div>
+                                01 / SELECT
 
-              <small>
+                            </small>
 
-                02 / CALCULATE
+                            <p>
 
-              </small>
+                                Select the quantity of
+                                products you want to purchase.
 
-              <p>
+                            </p>
 
-                Our backend validates your quantity
-                and calculates the total amount
-                using the product price.
+                        </div>
 
-              </p>
+                        <div>
 
-            </div>
+                            <small>
 
-            {/* Step 3 */}
+                                02 / CREATE ORDER
 
-            <div>
+                            </small>
 
-              <small>
+                            <p>
 
-                03 / CREATE ORDER
+                                Calculate the amount and
+                                create a unique order stored
+                                in PostgreSQL.
 
-              </small>
+                            </p>
 
-              <p>
+                        </div>
 
-                Confirm your calculated amount,
-                generate a unique order ID and
-                review the pending payment status.
+                        <div>
 
-              </p>
+                            <small>
 
-            </div>
+                                03 / MONITOR
 
-          </div>
+                            </small>
 
-        </section>
+                            <p>
 
-      </main>
+                                Search orders, track payment
+                                status and review activity
+                                from the merchant dashboard.
 
-      {/* Footer */}
+                            </p>
 
-      <Footer />
+                        </div>
 
-    </div>
+                    </div>
 
-  )
+                </section>
+
+            </main>
+
+            {/* Footer */}
+
+            <Footer />
+
+        </div>
+
+    )
 
 }

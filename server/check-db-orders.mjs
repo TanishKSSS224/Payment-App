@@ -1,23 +1,13 @@
 import assert from 'node:assert/strict'
-
 import { randomUUID } from 'node:crypto'
-
 import { sql } from './configs/neon.js'
-
 const baseURL = 'http://localhost:3000/api'
-
 const key = randomUUID()
-
 let passed = 0
-
 function pass(message) {
-
     passed++
-
     console.log(`PASS ${passed}: ${message}`)
-
 }
-
 async function createOrder(quantity, requestKey) {
 
     const response = await fetch(
