@@ -2,21 +2,33 @@ import { useState } from 'react'
 
 import {
 
-    Wallet,
+  Wallet,
 
-    History,
+  History,
 
-    BarChart3,
+  ChartNoAxesCombined,
 
-    Moon,
+  ArrowUpRight,
 
-    Sun
+  Moon,
+
+  Sun,
+
+  ShieldCheck,
+
+  Search,
+
+  ReceiptText,
+
+  Smartphone,
+
+  CreditCard,
+
+  ChevronRight,
+
+  House
 
 } from 'lucide-react'
-
-import Navbar from '../components/Navbar'
-
-import Footer from '../components/Footer'
 
 import Checkout from './Checkout'
 
@@ -24,291 +36,443 @@ import Dashboard from './Dashboard'
 
 import PayDemo from './PayDemo'
 
+import RecentTransactions from './RecentTransactions'
+
+import Footer from '../components/Footer'
+
 import './day-two.css'
 
 import './day-eight.css'
 
+import './day-nine.css'
+
 export default function DayTwo() {
 
-    const [dark, setDark] = useState(false)
+  const [dark, setDark] = useState(false)
 
-    const [id, setId] = useState('')
+  const [selectedOrder, setSelectedOrder] = useState('')
 
-    return (
+  const [input, setInput] = useState('')
 
-        <div
+  const [error, setError] = useState('')
 
-            className={
+  function openOrder(id) {
 
-                'tp d8' +
+    setSelectedOrder(id)
 
-                (dark ? ' night' : '')
+    setInput(id)
 
-            }
+    setError('')
 
-            id="home"
+    document.getElementById('recover')
+      ?.scrollIntoView({
 
-        >
+        behavior: 'smooth',
 
-            <Navbar />
+        block: 'start'
 
-            <main>
+      })
 
-                {/* Homepage */}
+  }
 
-                <section className="intro">
+  function searchOrder(event) {
 
-                    <div className="wallet8">
+    event.preventDefault()
 
-                        <div className="line8">
+    const value = input.trim()
 
-                            <b>
+    const pattern =
+      /^ord_[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
-                                TANSI Pay · Sandbox
+    if (!pattern.test(value)) {
 
-                            </b>
+      setSelectedOrder('')
 
-                            <button
+      setError('Please enter a valid order ID.')
 
-                                type="button"
+      return
 
-                                aria-label="Toggle theme"
+    }
 
-                                onClick={() =>
+    openOrder(value)
 
-                                    setDark(!dark)
+  }
 
-                                }
+  return (
 
-                            >
+    <div
+      className={'tp d8 app9' + (dark ? ' night' : '')}
+      id="home"
+    >
 
-                                {
+      <header className="topbar9">
 
-                                    dark
+        <a href="#home" className="brand9">
 
-                                        ? <Sun />
+          <span className="logo9">
 
-                                        : <Moon />
+            <Wallet size={25} />
 
-                                }
+          </span>
 
-                            </button>
+          <span>
 
-                        </div>
+            TANSI <em>Pay</em>
 
-                        <h1>
+          </span>
 
-                            Pay your way.
+        </a>
 
-                        </h1>
+        <nav className="navigation9">
 
-                        <p>
+          <a href="#home">Home</a>
 
-                            Practise checkout, retry a
-                            declined payment and review
-                            your orders in one place.
+          <a href="#checkout">Payments</a>
 
-                        </p>
+          <a href="#recent">Activity</a>
 
-                        {/* Quick actions */}
+          <a href="#dashboard">Dashboard</a>
 
-                        <div className="short8">
+        </nav>
 
-                            <a href="#checkout">
+        <div className="profile9">
 
-                                <Wallet />
+          <button
 
-                                Pay
+            type="button"
 
-                            </a>
+            className="icon9"
 
-                            <a href="#recover">
+            aria-label="Change theme"
 
-                                <History />
+            onClick={() => setDark(!dark)}
 
-                                Resume
+          >
 
-                            </a>
+            {dark ? <Sun size={21} /> : <Moon size={21} />}
 
-                            <a href="#dashboard">
+          </button>
 
-                                <BarChart3 />
+          <span className="avatar9">
 
-                                Orders
+            TP
 
-                            </a>
-
-                        </div>
-
-                    </div>
-
-                    {/* Existing checkout */}
-
-                    <Checkout />
-
-                </section>
-
-                {/* Resume Order */}
-
-                <section id="recover">
-
-                    <h2>
-
-                        Resume an order
-
-                    </h2>
-
-                    <p>
-
-                        Enter an existing order ID to
-                        continue payment or view its history.
-
-                    </p>
-
-                    <form
-
-                        onSubmit={(event) => {
-
-                            event.preventDefault()
-
-                            const value =
-
-                                event.currentTarget.elements
-
-                                .namedItem('orderId')
-
-                                .value.trim()
-
-                            setId(value)
-
-                        }}
-
-                    >
-
-                        <input
-
-                            name="orderId"
-
-                            aria-label="Order ID"
-
-                            placeholder="Paste your Order ID"
-
-                            required
-
-                            pattern="ord_[0-9a-fA-F-]{36}"
-
-                        />
-
-                        <button type="submit">
-
-                            Open Order
-
-                        </button>
-
-                    </form>
-
-                    {
-
-                        id && (
-
-                            <>
-
-                                <code>{id}</code>
-
-                                <PayDemo
-
-                                    key={id}
-
-                                    order={{ id }}
-
-                                />
-
-                            </>
-
-                        )
-
-                    }
-
-                </section>
-
-                {/* Existing merchant dashboard */}
-
-                <Dashboard />
-
-                {/* Instructions */}
-
-                <section id="steps">
-
-                    <h2>
-
-                        How the checkout works
-
-                    </h2>
-
-                    <div className="steps">
-
-                        <div>
-
-                            <small>
-
-                                01 / CREATE
-
-                            </small>
-
-                            <p>
-
-                                Select your quantity
-                                and generate a unique order.
-
-                            </p>
-
-                        </div>
-
-                        <div>
-
-                            <small>
-
-                                02 / PAY
-
-                            </small>
-
-                            <p>
-
-                                Choose a demo payment method
-                                and simulate the outcome.
-
-                            </p>
-
-                        </div>
-
-                        <div>
-
-                            <small>
-
-                                03 / TRACK
-
-                            </small>
-
-                            <p>
-
-                                Review transactions,
-                                payment attempts and
-                                dashboard analytics.
-
-                            </p>
-
-                        </div>
-
-                    </div>
-
-                </section>
-
-            </main>
-
-            <Footer />
+          </span>
 
         </div>
 
-    )
+      </header>
+
+      <main className="main9">
+
+        <div className="welcome9">
+
+          <div>
+
+            <h1>Welcome back</h1>
+
+            <p>Manage your payments and activity.</p>
+
+          </div>
+
+          <span className="sandbox9">
+
+            <ShieldCheck size={17} />
+
+            Sandbox mode
+
+          </span>
+
+        </div>
+
+        <div className="layout9">
+
+          <div className="left9">
+
+            <section className="wallet-card9">
+
+              <div className="wallet-top9">
+
+                <span>
+
+                  <Wallet size={23} />
+
+                  TANSI Pay
+
+                </span>
+
+                <span className="test9">
+
+                  TEST MODE
+
+                </span>
+
+              </div>
+
+              <p className="wallet-label9">
+
+                Payment sandbox
+
+              </p>
+
+              <h2>
+
+                Simple payments.
+
+                <br />
+
+                One place.
+
+              </h2>
+
+              <div className="wallet-bottom9">
+
+                <a href="#checkout">
+
+                  Make a payment
+
+                  <ArrowUpRight size={18} />
+
+                </a>
+
+                <div>
+
+                  <Smartphone size={23} />
+
+                  <CreditCard size={25} />
+
+                </div>
+
+              </div>
+
+            </section>
+
+            <section className="quick9">
+
+              <h2>Quick actions</h2>
+
+              <div className="quick-grid9">
+
+                <a href="#checkout">
+
+                  <span className="blue9">
+
+                    <ArrowUpRight size={25} />
+
+                  </span>
+
+                  Pay
+
+                </a>
+
+                <a href="#recover">
+
+                  <span className="purple9">
+
+                    <Search size={23} />
+
+                  </span>
+
+                  Find order
+
+                </a>
+
+                <a href="#recent">
+
+                  <span className="green9">
+
+                    <History size={23} />
+
+                  </span>
+
+                  History
+
+                </a>
+
+                <a href="#dashboard">
+
+                  <span className="orange9">
+
+                    <ChartNoAxesCombined size={23} />
+
+                  </span>
+
+                  Insights
+
+                </a>
+
+              </div>
+
+            </section>
+
+            <RecentTransactions onOpen={openOrder} />
+
+          </div>
+
+          <div className="right9">
+
+            <Checkout />
+
+            <section className="recover9" id="recover">
+
+              <div className="heading9">
+
+                <div>
+
+                  <h2>Find a payment</h2>
+
+                  <p>Resume an order or view its receipt.</p>
+
+                </div>
+
+                <ReceiptText size={25} />
+
+              </div>
+
+              <form onSubmit={searchOrder}>
+
+                <input
+
+                  value={input}
+
+                  placeholder="Enter your order ID"
+
+                  aria-label="Order ID"
+
+                  onChange={event => {
+
+                    setInput(event.target.value)
+
+                    setError('')
+
+                  }}
+
+                  required
+
+                />
+
+                <button type="submit">
+
+                  <Search size={19} />
+
+                  Search
+
+                </button>
+
+              </form>
+
+              {error && <p role="alert">{error}</p>}
+
+              {selectedOrder && (
+
+                <div className="selected9">
+
+                  <small>Selected order</small>
+
+                  <code>{selectedOrder}</code>
+
+                  <PayDemo
+
+                    key={selectedOrder}
+
+                    order={{ id: selectedOrder }}
+
+                  />
+
+                </div>
+
+              )}
+
+            </section>
+
+          </div>
+
+        </div>
+
+        <section className="analytics9">
+
+          <Dashboard />
+
+        </section>
+
+        <section className="help9" id="steps">
+
+          <h2>How payments work</h2>
+
+          <div>
+
+            <span>01</span>
+
+            <p>Select your quantity and create an order.</p>
+
+            <ChevronRight size={20} />
+
+          </div>
+
+          <div>
+
+            <span>02</span>
+
+            <p>Choose UPI or card and simulate a payment.</p>
+
+            <ChevronRight size={20} />
+
+          </div>
+
+          <div>
+
+            <span>03</span>
+
+            <p>Review your transaction and save your receipt.</p>
+
+            <ChevronRight size={20} />
+
+          </div>
+
+        </section>
+
+      </main>
+
+      <Footer />
+
+      <nav className="mobile-nav9">
+
+        <a href="#home">
+
+          <House size={22} />
+
+          Home
+
+        </a>
+
+        <a href="#checkout">
+
+          <Wallet size={22} />
+
+          Pay
+
+        </a>
+
+        <a href="#recent">
+
+          <History size={22} />
+
+          Activity
+
+        </a>
+
+        <a href="#dashboard">
+
+          <ChartNoAxesCombined size={22} />
+
+          Insights
+
+        </a>
+
+      </nav>
+
+    </div>
+
+  )
 
 }

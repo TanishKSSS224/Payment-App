@@ -7,17 +7,12 @@ import 'dotenv/config'
 import { preview } from './checkout.mjs'
 
 import {
-
     createOrder,
-
     getOrderById
-
 } from './orders.mjs'
 
 import {
-
     checkDatabase
-
 } from './configs/neon.js'
 
 import { dashboard } from './dashboard.mjs'
@@ -25,6 +20,8 @@ import { dashboard } from './dashboard.mjs'
 import { simulate } from './simulate.mjs'
 
 import attempts from './attempts.mjs'
+
+import { getReceipt } from './receipt.mjs'
 
 // ======================================
 // EXPRESS APPLICATION
@@ -35,13 +32,11 @@ const app = express()
 const PORT = Number(process.env.PORT) || 3000
 
 const demoEnabled =
-
     process.env.NODE_ENV === 'development' &&
-
     process.env.ENABLE_PAYMENT_DEMO === 'true'
 
 // ======================================
-// CORS
+// CORS CONFIGURATION
 // ======================================
 
 app.use(
@@ -49,32 +44,27 @@ app.use(
     cors({
 
         origin:
-
             process.env.CLIENT_URL ||
-
             'http://localhost:5173',
 
         methods: [
-
             'GET',
-
             'POST',
-
             'OPTIONS'
-
         ],
 
         allowedHeaders: [
-
             'Content-Type',
-
             'Idempotency-Key'
-
         ]
 
     })
 
 )
+
+// ======================================
+// JSON BODY PARSER
+// ======================================
 
 app.use(
 
@@ -87,7 +77,7 @@ app.use(
 )
 
 // ======================================
-// HOME
+// HOME ROUTE
 // ======================================
 
 app.get('/', (req, res) => {
@@ -98,7 +88,7 @@ app.get('/', (req, res) => {
 
         message: 'Welcome to TANSI Pay',
 
-        version: '1.4.0',
+        version: '1.5.0',
 
         mode: 'SANDBOX'
 
@@ -127,7 +117,7 @@ app.get('/api/health', (req, res) => {
 })
 
 // ======================================
-// DATABASE HEALTH
+// DATABASE HEALTH API
 // ======================================
 
 app.get('/api/db-health', async (req, res) => {
@@ -177,7 +167,7 @@ app.get('/api/db-health', async (req, res) => {
 })
 
 // ======================================
-// DAY 3
+// DAY 3 - CHECKOUT PREVIEW
 // ======================================
 
 app.post(
@@ -189,8 +179,10 @@ app.post(
 )
 
 // ======================================
-// DAY 4 AND DAY 5
+// DAY 4 AND DAY 5 - ORDER MANAGEMENT
 // ======================================
+
+// Create a new order
 
 app.post(
 
@@ -199,6 +191,8 @@ app.post(
     createOrder
 
 )
+
+// Get order using order ID
 
 app.get(
 
@@ -209,7 +203,7 @@ app.get(
 )
 
 // ======================================
-// DAY 6
+// DAY 6 - MERCHANT DASHBOARD
 // ======================================
 
 app.get(
@@ -221,12 +215,15 @@ app.get(
 )
 
 // ======================================
-// DAY 7 AND DAY 8
+// DAY 7, DAY 8 AND DAY 9
+// PAYMENT SANDBOX
 // ======================================
 
 if (demoEnabled) {
 
-    // Existing Day 7 endpoint
+    // ----------------------------------
+    // DAY 7 - PAYMENT SIMULATION
+    // ----------------------------------
 
     app.post(
 
@@ -236,13 +233,27 @@ if (demoEnabled) {
 
     )
 
-    // Day 8 transaction routes
+    // ----------------------------------
+    // DAY 8 - PAYMENT ATTEMPTS
+    // ----------------------------------
 
     app.use(
 
         '/api/sandbox/orders',
 
         attempts
+
+    )
+
+    // ----------------------------------
+    // DAY 9 - DIGITAL PAYMENT RECEIPT
+    // ----------------------------------
+
+    app.get(
+
+        '/api/orders/:id/receipt',
+
+        getReceipt
 
     )
 
@@ -265,7 +276,7 @@ app.use((req, res) => {
 })
 
 // ======================================
-// ERROR HANDLING
+// GLOBAL ERROR HANDLING
 // ======================================
 
 app.use((err, req, res, next) => {
@@ -275,6 +286,8 @@ app.use((err, req, res, next) => {
         return next(err)
 
     }
+
+    // Invalid JSON
 
     if (err.type === 'entity.parse.failed') {
 
@@ -287,6 +300,8 @@ app.use((err, req, res, next) => {
         })
 
     }
+
+    // Request body too large
 
     if (err.type === 'entity.too.large') {
 
@@ -350,9 +365,13 @@ async function startServer() {
 
             console.log(`Server running on port ${PORT}`)
 
+            console.log('Version: 1.5.0')
+
             console.log('Database: Neon PostgreSQL')
 
             console.log('Database connection: Successful')
+
+            console.log('Health API: Ready')
 
             console.log('Checkout API: Ready')
 
@@ -371,6 +390,14 @@ async function startServer() {
             console.log(
 
                 'Payment Attempts:',
+
+                demoEnabled ? 'Enabled' : 'Disabled'
+
+            )
+
+            console.log(
+
+                'Digital Receipt API:',
 
                 demoEnabled ? 'Enabled' : 'Disabled'
 
