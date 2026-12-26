@@ -1082,3 +1082,600 @@ body {
   }
 
 }
+
+/* ======================================
+   DAY 7 - PAYMENT SIMULATION
+====================================== */
+
+.tp #checkout .pay-demo {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 15px;
+
+    padding: 20px;
+
+    margin: 22px 0;
+
+    border: 1px solid #dbe5e1;
+
+    border-radius: 18px;
+
+    background: #ffffff;
+
+    min-width: 0;
+
+}
+
+/* Payment legend */
+
+.tp #checkout .pay-demo legend {
+
+    padding: 0 10px;
+
+    color: #047857;
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    letter-spacing: 0.5px;
+
+}
+
+/* Payment heading */
+
+.tp #checkout .payment-intro h3 {
+
+    font-size: 19px;
+
+    font-weight: 700;
+
+    color: #103f37;
+
+    margin: 0 0 5px;
+
+}
+
+.tp #checkout .payment-intro p {
+
+    font-size: 13px;
+
+    color: #64748b;
+
+    margin: 0;
+
+}
+
+/* ======================================
+   PAYMENT METHOD SELECTION
+====================================== */
+
+.tp #checkout .payment-methods {
+
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 12px;
+
+}
+
+.tp #checkout .payment-methods .method-button {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 6px;
+
+    min-width: 0;
+
+    padding: 18px 10px;
+
+    background: #ffffff;
+
+    border: 2px solid #e2e8f0;
+
+    border-radius: 14px;
+
+    color: #334155;
+
+    transition: all 0.25s ease;
+
+}
+
+.tp #checkout .method-button span {
+
+    font-size: 18px;
+
+    font-weight: 700;
+
+}
+
+.tp #checkout .method-button small {
+
+    margin: 0;
+
+    padding: 0;
+
+    background: transparent;
+
+    color: #64748b;
+
+    font-size: 12px;
+
+    font-family: Arial, sans-serif;
+
+    font-weight: 400;
+
+    letter-spacing: normal;
+
+}
+
+.tp #checkout .payment-methods .method-button:hover {
+
+    border-color: #059669;
+
+    background: #f0fdf4;
+
+}
+
+.tp #checkout .payment-methods .method-button.selected {
+
+    background: #ecfdf5;
+
+    border-color: #059669;
+
+    color: #047857;
+
+    box-shadow: 0 0 0 3px
+        rgba(5, 150, 105, 0.08);
+
+}
+
+.tp #checkout .payment-information {
+
+    padding: 12px 14px;
+
+    border-radius: 10px;
+
+    background: #f0f9ff;
+
+    border: 1px solid #bae6fd;
+
+    color: #0369a1;
+
+    font-size: 13px;
+
+    line-height: 1.6;
+
+}
+
+/* ======================================
+   PAYMENT BUTTONS
+====================================== */
+
+.tp #checkout .pay-demo .approve-payment {
+
+    width: 100%;
+
+    padding: 15px 18px;
+
+    border: none;
+
+    border-radius: 12px;
+
+    background: linear-gradient(
+
+        135deg,
+
+        #047857,
+
+        #059669
+
+    );
+
+    color: white;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: 0.25s ease;
+
+    box-shadow: 0 6px 15px
+        rgba(5, 150, 105, 0.15);
+
+}
+
+.tp #checkout .pay-demo .approve-payment:hover:not(:disabled) {
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 10px 24px
+        rgba(5, 150, 105, 0.2);
+
+}
+
+.tp #checkout .pay-demo .decline-payment {
+
+    width: 100%;
+
+    padding: 14px 18px;
+
+    border: 1px solid #fecaca;
+
+    border-radius: 12px;
+
+    color: #b91c1c;
+
+    background: #fef2f2;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: 0.25s ease;
+
+}
+
+.tp #checkout .pay-demo .decline-payment:hover:not(:disabled) {
+
+    background: #fee2e2;
+
+    border-color: #fca5a5;
+
+}
+
+.tp #checkout .pay-demo button:disabled {
+
+    opacity: 0.6;
+
+    cursor: not-allowed;
+
+    transform: none;
+
+}
+
+/* ======================================
+   PAYMENT STATUS BADGES
+====================================== */
+
+.tp #checkout .demo-state {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    padding: 7px 14px;
+
+    border-radius: 30px;
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+    letter-spacing: 0.5px;
+
+}
+
+.tp #checkout .demo-state.PENDING {
+
+    background: #fef3c7;
+
+    color: #92400e;
+
+}
+
+.tp #checkout .demo-state.SUCCESS {
+
+    background: #d1fae5;
+
+    color: #065f46;
+
+}
+
+.tp #checkout .demo-state.FAILED {
+
+    background: #fee2e2;
+
+    color: #b91c1c;
+
+}
+
+.tp #checkout .demo-state.PROCESSING {
+
+    background: #dbeafe;
+
+    color: #1d4ed8;
+
+}
+
+.tp #checkout .demo-state.REFUNDED {
+
+    background: #ede9fe;
+
+    color: #6d28d9;
+
+}
+
+.tp #checkout .demo-state.CANCELLED {
+
+    background: #e2e8f0;
+
+    color: #475569;
+
+}
+
+/* ======================================
+   PAYMENT RESULT CARD
+====================================== */
+
+.tp #checkout .payment-result {
+
+    margin: 22px 0;
+
+    padding: 25px 18px;
+
+    border-radius: 18px;
+
+    text-align: center;
+
+    animation: paymentAppear 0.35s ease;
+
+}
+
+.tp #checkout .payment-success {
+
+    background: #ecfdf5;
+
+    border: 1px solid #a7f3d0;
+
+}
+
+.tp #checkout .payment-failed {
+
+    background: #fef2f2;
+
+    border: 1px solid #fecaca;
+
+}
+
+.tp #checkout .payment-result-icon {
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    width: 65px;
+
+    height: 65px;
+
+    margin: 0 auto 15px;
+
+    border-radius: 50%;
+
+    font-size: 34px;
+
+    font-weight: 700;
+
+}
+
+.tp #checkout .payment-success .payment-result-icon {
+
+    background: #059669;
+
+    color: white;
+
+    box-shadow: 0 8px 20px
+        rgba(5, 150, 105, 0.2);
+
+}
+
+.tp #checkout .payment-failed .payment-result-icon {
+
+    background: #dc2626;
+
+    color: white;
+
+    box-shadow: 0 8px 20px
+        rgba(220, 38, 38, 0.2);
+
+}
+
+.tp #checkout .payment-result h3 {
+
+    font-size: 21px;
+
+    font-weight: 700;
+
+    margin: 10px 0;
+
+}
+
+.tp #checkout .payment-success h3 {
+
+    color: #047857;
+
+}
+
+.tp #checkout .payment-failed h3 {
+
+    color: #b91c1c;
+
+}
+
+.tp #checkout .payment-result p {
+
+    font-size: 14px;
+
+    margin: 8px auto;
+
+    color: #475569;
+
+}
+
+.tp #checkout .payment-result small {
+
+    display: block;
+
+    background: transparent;
+
+    font-size: 12px;
+
+    color: #64748b;
+
+    margin-top: 12px;
+
+    padding: 0;
+
+}
+
+/* ======================================
+   ERROR MESSAGE
+====================================== */
+
+.tp #checkout .payment-error {
+
+    background: #fee2e2;
+
+    color: #b91c1c;
+
+    padding: 12px;
+
+    border-radius: 10px;
+
+    font-size: 13px;
+
+    margin: 0;
+
+}
+
+/* Disclaimer */
+
+.tp #checkout .payment-disclaimer {
+
+    font-size: 12px;
+
+    color: #64748b;
+
+    text-align: center;
+
+    line-height: 1.5;
+
+}
+
+/* Dashboard link */
+
+.tp #checkout .payment-dashboard-link {
+
+    display: block;
+
+    padding: 12px;
+
+    border-radius: 10px;
+
+    background: #103f37;
+
+    color: white;
+
+    font-size: 14px;
+
+    text-align: center;
+
+    margin: 15px 0;
+
+}
+
+.tp #checkout .payment-dashboard-link:hover {
+
+    background: #047857;
+
+    text-decoration: none;
+
+}
+
+/* ======================================
+   ANIMATION
+====================================== */
+
+@keyframes paymentAppear {
+
+    from {
+
+        opacity: 0;
+
+        transform: translateY(10px);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: translateY(0);
+
+    }
+
+}
+
+/* ======================================
+   MOBILE RESPONSIVENESS
+====================================== */
+
+@media (max-width: 600px) {
+
+    .tp #checkout .pay-demo {
+
+        padding: 15px;
+
+    }
+
+    .tp #checkout .payment-methods {
+
+        gap: 8px;
+
+    }
+
+    .tp #checkout .method-button span {
+
+        font-size: 16px;
+
+    }
+
+    .tp #checkout .payment-result {
+
+        padding: 20px 12px;
+
+    }
+
+    .tp #checkout .payment-result h3 {
+
+        font-size: 19px;
+
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .tp #checkout .payment-result {
+
+        animation: none;
+
+    }
+
+}
