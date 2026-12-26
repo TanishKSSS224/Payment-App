@@ -84,6 +84,12 @@ export default function CreateOrder({ quantity }) {
 
             setOrder(data.order)
 
+window.dispatchEvent(
+
+    new Event('orders-changed')
+
+)
+
         } catch (err) {
 
             console.error('Order error:', err)

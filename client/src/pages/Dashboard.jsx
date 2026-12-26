@@ -72,6 +72,42 @@ export default function Dashboard() {
 
     const [refresh, setRefresh] = useState(0)
 
+    // Automatically refresh dashboard after payment
+
+useEffect(() => {
+
+    function handleOrderChange() {
+
+        setRefresh(
+
+            (previous) => previous + 1
+
+        )
+
+    }
+
+    window.addEventListener(
+
+        'orders-changed',
+
+        handleOrderChange
+
+    )
+
+    return () => {
+
+        window.removeEventListener(
+
+            'orders-changed',
+
+            handleOrderChange
+
+        )
+
+    }
+
+}, [])
+
     // Last updated time
 
     const [updated, setUpdated] = useState('')

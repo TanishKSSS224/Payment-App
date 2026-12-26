@@ -1,4 +1,36 @@
-import { useState } from 'react'
+import {
+
+    useCallback,
+
+    useEffect,
+
+    useState
+
+} from 'react'
+
+import {
+
+    Smartphone,
+
+    CreditCard,
+
+    CheckCircle2,
+
+    Clock3,
+
+    RotateCcw
+
+} from 'lucide-react'
+
+// Notify dashboard
+
+const changed = () =>
+
+    window.dispatchEvent(
+
+        new Event('orders-changed')
+
+    )
 
 export default function PayDemo({
 
@@ -8,25 +40,105 @@ export default function PayDemo({
 
 }) {
 
-    // Selected payment method
+    const path =
 
-    const [method, setMethod] = useState('UPI')
+        '/api/sandbox/orders/' +
 
-    // Loading state
+        order.id +
+
+        '/attempts'
+
+    const [data, setData] = useState(null)
 
     const [busy, setBusy] = useState(false)
 
-    // Error state
+    const [message, setMessage] = useState('')
 
-    const [error, setError] = useState('')
+    const [method, setMethod] = useState('UPI')
 
     // =====================================
-    // SIMULATE PAYMENT
+    // READ PAYMENT HISTORY
     // =====================================
 
-    async function run(scenario) {
+    const read = useCallback(async (signal) => {
 
-        if (busy || order.status !== 'PENDING') {
+        const response = await fetch(path, {
+
+            signal,
+
+            cache: 'no-store'
+
+        })
+
+        const result = await response.json()
+
+        if (!response.ok) {
+
+            throw new Error(
+
+                result.message ||
+
+                'Check the order ID'
+
+            )
+
+        }
+
+        if (signal?.aborted) {
+
+            return
+
+        }
+
+        setData(result)
+
+        setOrder?.((previous) =>
+
+            previous?.id === result.id
+
+                ? {
+
+                    ...previous,
+
+                    status: result.status
+
+                }
+
+                : previous
+
+        )
+
+    }, [path, setOrder])
+
+    // =====================================
+    // INITIAL DATA LOADING
+    // =====================================
+
+    useEffect(() => {
+
+        const controller = new AbortController()
+
+        read(controller.signal).catch((error) => {
+
+            if (!controller.signal.aborted) {
+
+                setMessage(error.message)
+
+            }
+
+        })
+
+        return () => controller.abort()
+
+    }, [read])
+
+    // =====================================
+    // PROCESS PAYMENT
+    // =====================================
+
+    async function run(action) {
+
+        if (busy) {
 
             return
 
@@ -34,15 +146,43 @@ export default function PayDemo({
 
         setBusy(true)
 
-        setError('')
+        setMessage('')
 
         try {
 
-            const response = await fetch(
+            if (action !== 'READ') {
 
-                '/api/sandbox/orders/' + order.id,
+                const start = action === 'START'
 
-                {
+                const url = start
+
+                    ? path
+
+                    : path +
+
+                      '/' +
+
+                      data.attempts[0].id +
+
+                      '/finish'
+
+                const body = start
+
+                    ? {
+
+                        method,
+
+                        version: data.version
+
+                    }
+
+                    : {
+
+                        scenario: action
+
+                    }
+
+                const response = await fetch(url, {
 
                     method: 'POST',
 
@@ -52,61 +192,47 @@ export default function PayDemo({
 
                     },
 
-                    body: JSON.stringify({
+                    body: JSON.stringify(body)
 
-                        method: method,
+                })
 
-                        scenario: scenario
+                if (
 
-                    })
+                    !response.ok &&
+
+                    response.status !== 409
+
+                ) {
+
+                    throw new Error('Check the API')
 
                 }
 
-            )
+                if (response.status === 409) {
 
-            const data = await response.json()
+                    setMessage(
 
-            // Handle response
+                        'Order changed. Latest state loaded.'
 
-            if (
+                    )
 
-                (
-                    response.ok ||
-
-                    response.status === 409
-                ) &&
-
-                data.order?.id === order.id
-
-            ) {
-
-                setOrder((previous) => ({
-
-                    ...previous,
-
-                    ...data.order
-
-                }))
-
-            } else {
-
-                setError(
-
-                    data.message ||
-
-                    'Could not simulate payment.'
-
-                )
+                }
 
             }
 
-        } catch (err) {
+            await read()
 
-            console.error('Payment error:', err)
+            changed()
 
-            setError(
+        } catch (error) {
 
-                'Result unknown. Refresh the dashboard to check this order.'
+            console.error('Payment error:', error)
+
+            setData(null)
+
+            setMessage(
+
+                'Result unconfirmed. Check your connection and reload this order.'
 
             )
 
@@ -118,283 +244,47 @@ export default function PayDemo({
 
     }
 
-    // =====================================
-    // SUCCESSFUL PAYMENT
-    // =====================================
+    const state = data?.status
 
-    if (order.status === 'SUCCESS') {
-
-        return (
-
-            <div
-
-                className="payment-result payment-success"
-
-                role="status"
-
-            >
-
-                <div className="payment-result-icon">
-
-                    ✓
-
-                </div>
-
-                <h3>Payment Successful</h3>
-
-                <p>
-
-                    Your sandbox payment was approved.
-
-                </p>
-
-                <p>
-
-                    Payment method: {order.method}
-
-                </p>
-
-                <small>
-
-                    Simulation completed. No money transferred.
-
-                </small>
-
-            </div>
-
-        )
-
-    }
-
-    // =====================================
-    // FAILED PAYMENT
-    // =====================================
-
-    if (order.status === 'FAILED') {
-
-        return (
-
-            <div
-
-                className="payment-result payment-failed"
-
-                role="status"
-
-            >
-
-                <div className="payment-result-icon">
-
-                    ×
-
-                </div>
-
-                <h3>Payment Failed</h3>
-
-                <p>
-
-                    Your sandbox payment was declined.
-
-                </p>
-
-                <p>
-
-                    Payment method: {order.method}
-
-                </p>
-
-                <small>
-
-                    Reset checkout to create a new order.
-
-                </small>
-
-            </div>
-
-        )
-
-    }
-
-    // Handle any other non-pending status
-
-    if (order.status !== 'PENDING') {
-
-        return (
-
-            <p role="status">
-
-                Order status: {order.status}
-
-            </p>
-
-        )
-
-    }
-
-    // =====================================
-    // PAYMENT METHOD SELECTION
-    // =====================================
+    const active = data?.attempts[0]
 
     return (
 
-        <fieldset
+        <div className="pay8">
 
-            className="pay-demo"
+            {/* Payment heading */}
 
-            disabled={busy}
+            <div className="pay8-line">
 
-        >
-
-            <legend>
-
-                Test Payment
-
-            </legend>
-
-            <div className="payment-intro">
-
-                <h3>Select payment method</h3>
-
-                <p>
-
-                    Choose a method to simulate payment.
-
-                </p>
-
-            </div>
-
-            {/* Payment methods */}
-
-            <div className="payment-methods">
+                <b>Test Payment</b>
 
                 <button
 
                     type="button"
 
-                    className={
+                    disabled={busy}
 
-                        method === 'UPI'
-
-                            ? 'method-button selected'
-
-                            : 'method-button'
-
-                    }
-
-                    aria-pressed={method === 'UPI'}
-
-                    onClick={() => setMethod('UPI')}
+                    onClick={() => run('READ')}
 
                 >
 
-                    <span>UPI</span>
+                    <RotateCcw size={15} />
 
-                    <small>Demo UPI</small>
-
-                </button>
-
-                <button
-
-                    type="button"
-
-                    className={
-
-                        method === 'CARD'
-
-                            ? 'method-button selected'
-
-                            : 'method-button'
-
-                    }
-
-                    aria-pressed={method === 'CARD'}
-
-                    onClick={() => setMethod('CARD')}
-
-                >
-
-                    <span>Card</span>
-
-                    <small>Demo Card</small>
+                    Reload
 
                 </button>
 
             </div>
 
-            {/* Selected method information */}
-
-            <div className="payment-information">
-
-                {
-
-                    method === 'UPI'
-
-                        ? 'UPI payment simulation selected.'
-
-                        : 'Card payment simulation selected.'
-
-                }
-
-            </div>
-
-            {/* Approval button */}
-
-            <button
-
-                type="button"
-
-                className="approve-payment"
-
-                onClick={() => run('APPROVE')}
-
-                disabled={busy}
-
-            >
-
-                {
-
-                    busy
-
-                        ? 'Processing...'
-
-                        : 'Simulate Successful Payment'
-
-                }
-
-            </button>
-
-            {/* Decline button */}
-
-            <button
-
-                type="button"
-
-                className="decline-payment"
-
-                onClick={() => run('DECLINE')}
-
-                disabled={busy}
-
-            >
-
-                Simulate Failed Payment
-
-            </button>
-
-            {/* Error message */}
+            {/* Error information */}
 
             {
 
-                error && (
+                message && (
 
-                    <p
+                    <p role="alert">
 
-                        className="payment-error"
-
-                        role="alert"
-
-                    >
-
-                        {error}
+                        {message}
 
                     </p>
 
@@ -402,13 +292,324 @@ export default function PayDemo({
 
             }
 
-            <div className="payment-disclaimer">
+            {
 
-                Sandbox only. No real banking details required.
+                !data && !message && (
 
-            </div>
+                    <p>Loading order...</p>
 
-        </fieldset>
+                )
+
+            }
+
+            {
+
+                data && (
+
+                    <>
+
+                        <p role="status">
+
+                            {state}
+
+                            {' • ₹'}
+
+                            {
+
+                                (
+
+                                    data.totalPaise / 100
+
+                                ).toLocaleString('en-IN')
+
+                            }
+
+                        </p>
+
+                        {/* Select payment method */}
+
+                        {
+
+                            (
+
+                                state === 'PENDING' ||
+
+                                state === 'FAILED'
+
+                            ) && (
+
+                                <>
+
+                                    {
+
+                                        state === 'FAILED' && (
+
+                                            <p className="retry-note">
+
+                                                Payment failed.
+                                                Choose a method to retry.
+
+                                            </p>
+
+                                        )
+
+                                    }
+
+                                    <div className="pay8-grid">
+
+                                        <button
+
+                                            type="button"
+
+                                            aria-pressed={
+
+                                                method === 'UPI'
+
+                                            }
+
+                                            disabled={busy}
+
+                                            onClick={() =>
+
+                                                setMethod('UPI')
+
+                                            }
+
+                                        >
+
+                                            <Smartphone size={20} />
+
+                                            UPI
+
+                                        </button>
+
+                                        <button
+
+                                            type="button"
+
+                                            aria-pressed={
+
+                                                method === 'CARD'
+
+                                            }
+
+                                            disabled={busy}
+
+                                            onClick={() =>
+
+                                                setMethod('CARD')
+
+                                            }
+
+                                        >
+
+                                            <CreditCard size={20} />
+
+                                            Card
+
+                                        </button>
+
+                                    </div>
+
+                                    <button
+
+                                        type="button"
+
+                                        className="go"
+
+                                        disabled={busy}
+
+                                        onClick={() => run('START')}
+
+                                    >
+
+                                        {
+
+                                            busy
+
+                                                ? 'Starting...'
+
+                                                : state === 'FAILED'
+
+                                                ? 'Retry with ' + method
+
+                                                : 'Start with ' + method
+
+                                        }
+
+                                    </button>
+
+                                </>
+
+                            )
+
+                        }
+
+                        {/* Processing state */}
+
+                        {
+
+                            state === 'PROCESSING' &&
+
+                            active?.status === 'PROCESSING' && (
+
+                                <>
+
+                                    <b className="processing8">
+
+                                        <Clock3 size={20} />
+
+                                        Processing via {active.method}
+
+                                    </b>
+
+                                    <p>
+
+                                        Choose a demo payment outcome.
+
+                                    </p>
+
+                                    <div className="pay8-grid">
+
+                                        <button
+
+                                            type="button"
+
+                                            className="go"
+
+                                            disabled={busy}
+
+                                            onClick={() =>
+
+                                                run('APPROVE')
+
+                                            }
+
+                                        >
+
+                                            Approve
+
+                                        </button>
+
+                                        <button
+
+                                            type="button"
+
+                                            className="no"
+
+                                            disabled={busy}
+
+                                            onClick={() =>
+
+                                                run('DECLINE')
+
+                                            }
+
+                                        >
+
+                                            Decline
+
+                                        </button>
+
+                                    </div>
+
+                                </>
+
+                            )
+
+                        }
+
+                        {/* Payment successful */}
+
+                        {
+
+                            state === 'SUCCESS' && (
+
+                                <b className="done">
+
+                                    <CheckCircle2 size={35} />
+
+                                    Payment Successful
+
+                                </b>
+
+                            )
+
+                        }
+
+                        {/* Transaction history */}
+
+                        {
+
+                            data.attempts.length > 0 && (
+
+                                <h4>Payment History</h4>
+
+                            )
+
+                        }
+
+                        {
+
+                            data.attempts.map((attempt) => (
+
+                                <div
+
+                                    key={attempt.id}
+
+                                    className="pay8-entry"
+
+                                >
+
+                                    <b>
+
+                                        #{attempt.attempt_no}
+
+                                        {' • '}
+
+                                        {attempt.method}
+
+                                        {' • '}
+
+                                        {attempt.status}
+
+                                    </b>
+
+                                    <code>
+
+                                        {attempt.id}
+
+                                    </code>
+
+                                    {
+
+                                        new Date(
+
+                                            attempt.started_at
+
+                                        ).toLocaleString('en-IN')
+
+                                    }
+
+                                </div>
+
+                            ))
+
+                        }
+
+                    </>
+
+                )
+
+            }
+
+            <p>
+
+                Sandbox only. No real money moves.
+
+            </p>
+
+        </div>
 
     )
 

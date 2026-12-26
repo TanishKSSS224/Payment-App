@@ -24,9 +24,11 @@ import { dashboard } from './dashboard.mjs'
 
 import { simulate } from './simulate.mjs'
 
-// ========================================
-// CREATE EXPRESS APPLICATION
-// ========================================
+import attempts from './attempts.mjs'
+
+// ======================================
+// EXPRESS APPLICATION
+// ======================================
 
 const app = express()
 
@@ -38,9 +40,9 @@ const demoEnabled =
 
     process.env.ENABLE_PAYMENT_DEMO === 'true'
 
-// ========================================
-// CORS CONFIGURATION
-// ========================================
+// ======================================
+// CORS
+// ======================================
 
 app.use(
 
@@ -74,10 +76,6 @@ app.use(
 
 )
 
-// ========================================
-// JSON MIDDLEWARE
-// ========================================
-
 app.use(
 
     express.json({
@@ -88,19 +86,19 @@ app.use(
 
 )
 
-// ========================================
-// HOME API
-// ========================================
+// ======================================
+// HOME
+// ======================================
 
 app.get('/', (req, res) => {
 
-    return res.status(200).json({
+    res.status(200).json({
 
         success: true,
 
         message: 'Welcome to TANSI Pay',
 
-        version: '1.3.0',
+        version: '1.4.0',
 
         mode: 'SANDBOX'
 
@@ -108,19 +106,19 @@ app.get('/', (req, res) => {
 
 })
 
-// ========================================
+// ======================================
 // HEALTH API
-// ========================================
+// ======================================
 
 app.get('/api/health', (req, res) => {
 
-    return res.status(200).json({
+    res.status(200).json({
 
         success: true,
 
-        message: 'TANSI Pay backend is running',
-
         status: 'ONLINE',
+
+        message: 'TANSI Pay backend is running',
 
         timestamp: new Date().toISOString()
 
@@ -128,9 +126,9 @@ app.get('/api/health', (req, res) => {
 
 })
 
-// ========================================
-// DATABASE HEALTH API
-// ========================================
+// ======================================
+// DATABASE HEALTH
+// ======================================
 
 app.get('/api/db-health', async (req, res) => {
 
@@ -164,21 +162,13 @@ app.get('/api/db-health', async (req, res) => {
 
     } catch (error) {
 
-        console.error(
-
-            'Database error:',
-
-            error.code || error.name
-
-        )
+        console.error(error.code || error.name)
 
         return res.status(503).json({
 
             success: false,
 
-            database: 'UNAVAILABLE',
-
-            message: 'Database connection failed.'
+            database: 'UNAVAILABLE'
 
         })
 
@@ -186,9 +176,9 @@ app.get('/api/db-health', async (req, res) => {
 
 })
 
-// ========================================
-// DAY 3 - CHECKOUT API
-// ========================================
+// ======================================
+// DAY 3
+// ======================================
 
 app.post(
 
@@ -198,9 +188,9 @@ app.post(
 
 )
 
-// ========================================
-// DAY 4 AND 5 - CREATE ORDER
-// ========================================
+// ======================================
+// DAY 4 AND DAY 5
+// ======================================
 
 app.post(
 
@@ -210,10 +200,6 @@ app.post(
 
 )
 
-// ========================================
-// DAY 5 - GET ORDER
-// ========================================
-
 app.get(
 
     '/api/orders/:id',
@@ -222,9 +208,9 @@ app.get(
 
 )
 
-// ========================================
-// DAY 6 - MERCHANT DASHBOARD
-// ========================================
+// ======================================
+// DAY 6
+// ======================================
 
 app.get(
 
@@ -234,11 +220,13 @@ app.get(
 
 )
 
-// ========================================
-// DAY 7 - PAYMENT SIMULATION
-// ========================================
+// ======================================
+// DAY 7 AND DAY 8
+// ======================================
 
 if (demoEnabled) {
+
+    // Existing Day 7 endpoint
 
     app.post(
 
@@ -248,15 +236,25 @@ if (demoEnabled) {
 
     )
 
+    // Day 8 transaction routes
+
+    app.use(
+
+        '/api/sandbox/orders',
+
+        attempts
+
+    )
+
 }
 
-// ========================================
+// ======================================
 // UNKNOWN ROUTES
-// ========================================
+// ======================================
 
 app.use((req, res) => {
 
-    return res.status(404).json({
+    res.status(404).json({
 
         success: false,
 
@@ -266,9 +264,9 @@ app.use((req, res) => {
 
 })
 
-// ========================================
-// GLOBAL ERROR HANDLER
-// ========================================
+// ======================================
+// ERROR HANDLING
+// ======================================
 
 app.use((err, req, res, next) => {
 
@@ -296,7 +294,7 @@ app.use((err, req, res, next) => {
 
             success: false,
 
-            message: 'Request body is too large.'
+            message: 'Request body too large.'
 
         })
 
@@ -320,9 +318,9 @@ app.use((err, req, res, next) => {
 
 })
 
-// ========================================
+// ======================================
 // START SERVER
-// ========================================
+// ======================================
 
 async function startServer() {
 
@@ -334,11 +332,7 @@ async function startServer() {
 
         if (!database.table_exists) {
 
-            console.error(
-
-                'Orders table missing. Run day5-orders.sql.'
-
-            )
+            console.error('Orders table missing.')
 
             process.exitCode = 1
 
@@ -356,27 +350,27 @@ async function startServer() {
 
             console.log(`Server running on port ${PORT}`)
 
-            console.log(`Backend: http://127.0.0.1:${PORT}`)
-
             console.log('Database: Neon PostgreSQL')
 
             console.log('Database connection: Successful')
 
-            console.log('Orders table: Available')
-
-            console.log('Health API: Ready')
-
             console.log('Checkout API: Ready')
 
-            console.log('Order Creation API: Ready')
+            console.log('Order API: Ready')
 
-            console.log('Order Retrieval API: Ready')
-
-            console.log('Merchant Dashboard API: Ready')
+            console.log('Dashboard API: Ready')
 
             console.log(
 
-                'Payment Simulation API:',
+                'Payment Simulation:',
+
+                demoEnabled ? 'Enabled' : 'Disabled'
+
+            )
+
+            console.log(
+
+                'Payment Attempts:',
 
                 demoEnabled ? 'Enabled' : 'Disabled'
 
@@ -392,15 +386,7 @@ async function startServer() {
 
         console.error('DATABASE CONNECTION FAILED')
 
-        console.error(
-
-            'Error:',
-
-            error.code || error.name
-
-        )
-
-        console.error('Run node test-db.mjs')
+        console.error(error.code || error.name)
 
         process.exitCode = 1
 

@@ -1,0 +1,1381 @@
+/* =====================================
+   TANSI PAY - DAY 8
+   FINTECH DESIGN SYSTEM
+===================================== */
+
+.tp.d8 {
+
+    --primary: #2457e6;
+
+    --secondary: #7448ea;
+
+    --background: #f4f7fc;
+
+    --surface: #ffffff;
+
+    --soft: #eef3ff;
+
+    --text: #101d44;
+
+    --muted: #64748b;
+
+    --border: #dce5f3;
+
+    --success: #059669;
+
+    --danger: #dc2626;
+
+    background: var(--background);
+
+    color: var(--text);
+
+    min-height: 100vh;
+
+    font-family: "Segoe UI", Arial, sans-serif;
+
+    padding: 0 max(5%, (100% - 1200px) / 2);
+
+    transition: background 0.3s ease;
+
+}
+
+/* =====================================
+   DARK MODE
+===================================== */
+
+.tp.d8.night {
+
+    --background: #0b1120;
+
+    --surface: #151f33;
+
+    --soft: #202f4b;
+
+    --text: #f1f5f9;
+
+    --muted: #a6b6ce;
+
+    --border: #30405a;
+
+    --primary: #4169e8;
+
+    --secondary: #8058e8;
+
+}
+
+/* =====================================
+   NAVBAR
+===================================== */
+
+.tp.d8 .bar {
+
+    padding: 22px 0;
+
+    border-bottom: 1px solid var(--border);
+
+}
+
+.tp.d8 .brand {
+
+    color: var(--text);
+
+    font-size: 27px;
+
+    font-weight: 800;
+
+    letter-spacing: -1px;
+
+}
+
+.tp.d8 .brand span {
+
+    color: #5274ed;
+
+}
+
+.tp.d8 nav a {
+
+    color: var(--text);
+
+    font-size: 15px;
+
+    font-weight: 600;
+
+}
+
+.tp.d8 nav a:hover {
+
+    color: #5274ed;
+
+    text-decoration: none;
+
+}
+
+/* =====================================
+   HOMEPAGE LAYOUT
+===================================== */
+
+.tp.d8 .intro {
+
+    display: grid;
+
+    grid-template-columns:
+
+        minmax(0, 1.08fr)
+
+        minmax(0, 1fr);
+
+    align-items: start;
+
+    gap: 35px;
+
+    padding: 40px 0;
+
+}
+
+/* =====================================
+   WALLET HERO CARD
+===================================== */
+
+.tp.d8 .intro .wallet8 {
+
+    position: relative;
+
+    overflow: hidden;
+
+    padding: 35px;
+
+    border-radius: 30px;
+
+    background:
+
+        radial-gradient(
+
+            circle at 90% 10%,
+
+            rgba(255, 255, 255, 0.22),
+
+            transparent 38%
+
+        ),
+
+        linear-gradient(
+
+            135deg,
+
+            #1547d4,
+
+            #5545dc,
+
+            #7448ea
+
+        );
+
+    color: white;
+
+    box-shadow:
+
+        0 22px 50px
+
+        rgba(51, 74, 191, 0.22);
+
+}
+
+.tp.d8 .wallet8::after {
+
+    content: "";
+
+    position: absolute;
+
+    width: 280px;
+
+    height: 280px;
+
+    border-radius: 50%;
+
+    border: 35px solid
+
+        rgba(255, 255, 255, 0.07);
+
+    right: -120px;
+
+    bottom: -170px;
+
+    pointer-events: none;
+
+}
+
+.tp.d8 .line8 {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 15px;
+
+}
+
+.tp.d8 .line8 b {
+
+    font-size: 15px;
+
+    color: white;
+
+    letter-spacing: 0.5px;
+
+}
+
+.tp.d8 .line8 button {
+
+    display: grid;
+
+    place-items: center;
+
+    width: 44px;
+
+    height: 44px;
+
+    padding: 0;
+
+    border-radius: 50%;
+
+    background: rgba(255, 255, 255, 0.18);
+
+    color: white;
+
+    border: 1px solid
+
+        rgba(255, 255, 255, 0.3);
+
+}
+
+.tp.d8 .line8 button:hover {
+
+    background: rgba(255, 255, 255, 0.3);
+
+}
+
+.tp.d8 .wallet8 h1 {
+
+    color: white;
+
+    font-size: clamp(38px, 4.2vw, 62px);
+
+    font-weight: 750;
+
+    line-height: 1.1;
+
+    letter-spacing: -2px;
+
+    margin: 45px 0 15px;
+
+}
+
+.tp.d8 .wallet8 p {
+
+    color: #e4eaff;
+
+    font-size: 17px;
+
+    line-height: 1.7;
+
+    margin: 0 0 35px;
+
+}
+
+/* =====================================
+   QUICK PAYMENT ACTIONS
+===================================== */
+
+.tp.d8 .short8 {
+
+    position: relative;
+
+    z-index: 1;
+
+    display: grid;
+
+    grid-template-columns: repeat(3, 1fr);
+
+    gap: 13px;
+
+}
+
+.tp.d8 .intro .short8 a {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 12px;
+
+    padding: 20px 8px;
+
+    border-radius: 20px;
+
+    background: rgba(255, 255, 255, 0.15);
+
+    color: white;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    border: 1px solid
+
+        rgba(255, 255, 255, 0.25);
+
+    backdrop-filter: blur(12px);
+
+    transition: 0.25s ease;
+
+}
+
+.tp.d8 .short8 a svg {
+
+    width: 28px;
+
+    height: 28px;
+
+}
+
+.tp.d8 .intro .short8 a:hover {
+
+    transform: translateY(-4px);
+
+    background: rgba(255, 255, 255, 0.28);
+
+    text-decoration: none;
+
+}
+
+/* =====================================
+   CHECKOUT CARD
+===================================== */
+
+.tp.d8 #checkout {
+
+    background: var(--surface);
+
+    color: var(--text);
+
+    padding: 28px;
+
+    border: 1px solid var(--border);
+
+    border-radius: 26px;
+
+    box-shadow: 0 14px 38px
+        rgba(15, 23, 42, 0.07);
+
+    min-width: 0;
+
+}
+
+.tp.d8 #checkout header b {
+
+    color: var(--text);
+
+}
+
+.tp.d8 #checkout header small {
+
+    background: #e8eeff;
+
+    color: #244fc5;
+
+    padding: 7px 12px;
+
+    border-radius: 20px;
+
+}
+
+.tp.d8 #checkout .checkout-product h3 {
+
+    color: var(--text);
+
+    font-size: 23px;
+
+}
+
+.tp.d8 #checkout .checkout-product p {
+
+    color: var(--muted);
+
+}
+
+.tp.d8 #checkout .item {
+
+    border-color: var(--border);
+
+    color: var(--text);
+
+    padding: 12px 0;
+
+}
+
+.tp.d8 #checkout .item b {
+
+    color: var(--text);
+
+}
+
+.tp.d8 #checkout input {
+
+    background: var(--soft);
+
+    border: 1px solid var(--border);
+
+    color: var(--text);
+
+    border-radius: 12px;
+
+}
+
+.tp.d8 #checkout input:focus {
+
+    border-color: var(--primary);
+
+    box-shadow: 0 0 0 3px
+        rgba(36, 87, 230, 0.12);
+
+}
+
+.tp.d8 #checkout .checkout-total {
+
+    background: var(--soft);
+
+    border-color: var(--border);
+
+    padding: 18px;
+
+    border-radius: 16px;
+
+}
+
+.tp.d8 #checkout .checkout-total span {
+
+    color: var(--text);
+
+}
+
+.tp.d8 #checkout .checkout-total strong {
+
+    color: #5274ed;
+
+    font-size: 26px;
+
+}
+
+/* Main buttons */
+
+.tp.d8 #checkout .checkout-form .checkout-submit,
+
+.tp.d8 #checkout .checkout-form .create-order-btn {
+
+    background: linear-gradient(
+
+        135deg,
+
+        #2457e6,
+
+        #7448ea
+
+    );
+
+    color: white;
+
+    padding: 16px;
+
+    border-radius: 14px;
+
+    box-shadow: 0 8px 20px
+
+        rgba(36, 87, 230, 0.18);
+
+}
+
+.tp.d8 #checkout .checkout-form .checkout-reset {
+
+    background: var(--soft);
+
+    color: var(--text);
+
+    border: 1px solid var(--border);
+
+}
+
+.tp.d8 #checkout aside {
+
+    color: var(--muted);
+
+}
+
+/* =====================================
+   ORDER DETAILS
+===================================== */
+
+.tp.d8 #checkout .order-card {
+
+    background: var(--soft);
+
+    border: 1px solid var(--border);
+
+    border-radius: 20px;
+
+    padding: 18px;
+
+}
+
+.tp.d8 #checkout .order-card h2 {
+
+    color: #5274ed;
+
+}
+
+.tp.d8 #checkout .order-card h3,
+
+.tp.d8 #checkout .order-card strong {
+
+    color: var(--text);
+
+}
+
+.tp.d8 #checkout .order-card p {
+
+    color: var(--muted);
+
+}
+
+.tp.d8 #checkout .order-card .order-id {
+
+    background: var(--surface);
+
+    border-color: var(--border);
+
+    color: var(--text);
+
+    font-size: 12px;
+
+    overflow-wrap: anywhere;
+
+}
+
+.tp.d8 #checkout .payment-dashboard-link {
+
+    background: var(--primary);
+
+    color: white;
+
+    border-radius: 12px;
+
+}
+
+/* =====================================
+   PAYMENT COMPONENT
+===================================== */
+
+.tp.d8 .pay8 {
+
+    margin-top: 20px;
+
+    padding: 18px;
+
+    border-radius: 18px;
+
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+
+    color: var(--text);
+
+    min-width: 0;
+
+}
+
+.tp.d8 .pay8-line {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    margin-bottom: 16px;
+
+}
+
+.tp.d8 .pay8-line b {
+
+    font-size: 17px;
+
+    color: var(--text);
+
+}
+
+.tp.d8 .pay8 button,
+
+.tp.d8 #checkout .pay8 button {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 8px;
+
+    padding: 14px;
+
+    background: var(--soft);
+
+    color: var(--text);
+
+    border: 1px solid var(--border);
+
+    border-radius: 13px;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: 0.25s ease;
+
+    min-width: 0;
+
+    width: 100%;
+
+}
+
+.tp.d8 .pay8-line button,
+
+.tp.d8 #checkout .pay8-line button {
+
+    width: auto;
+
+    padding: 8px 14px;
+
+    font-size: 12px;
+
+}
+
+.tp.d8 .pay8-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+
+    margin: 15px 0;
+
+}
+
+.tp.d8 .pay8 button[aria-pressed="true"],
+
+.tp.d8 #checkout .pay8 button[aria-pressed="true"] {
+
+    background: #e8eeff;
+
+    color: #2457e6;
+
+    border: 2px solid #2457e6;
+
+}
+
+.tp.d8 .pay8 button.go,
+
+.tp.d8 #checkout .pay8 button.go {
+
+    background: linear-gradient(
+
+        135deg,
+
+        #2457e6,
+
+        #7448ea
+
+    );
+
+    color: white;
+
+    border: none;
+
+}
+
+.tp.d8 .pay8 button.no,
+
+.tp.d8 #checkout .pay8 button.no {
+
+    background: #fee2e2;
+
+    color: #b91c1c;
+
+    border: 1px solid #fecaca;
+
+}
+
+.tp.d8 .pay8 button:hover:not(:disabled) {
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 6px 15px
+        rgba(36, 87, 230, 0.12);
+
+}
+
+.tp.d8 .pay8 button:disabled {
+
+    opacity: 0.55;
+
+    cursor: not-allowed;
+
+}
+
+/* =====================================
+   PROCESSING AND SUCCESS
+===================================== */
+
+.tp.d8 .processing8 {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 14px;
+
+    background: #dbeafe;
+
+    color: #1d4ed8;
+
+    border-radius: 12px;
+
+}
+
+.tp.d8 .processing8 svg {
+
+    animation: processingSpin 2s linear infinite;
+
+}
+
+.tp.d8 .pay8 .done {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 12px;
+
+    background: #d1fae5;
+
+    color: #047857;
+
+    border-radius: 18px;
+
+    padding: 25px;
+
+    font-size: 18px;
+
+    text-align: center;
+
+    animation: successPop 0.4s ease;
+
+}
+
+.tp.d8 .pay8 .retry-note,
+
+.tp.d8 #checkout .pay8 .retry-note {
+
+    background: #fee2e2;
+
+    color: #b91c1c;
+
+    padding: 12px;
+
+    border-radius: 12px;
+
+}
+
+.tp.d8 .pay8 p {
+
+    font-size: 14px;
+
+    line-height: 1.6;
+
+    color: var(--muted);
+
+    margin: 12px 0;
+
+}
+
+.tp.d8 .pay8 p[role="alert"],
+
+.tp.d8 #checkout .pay8 p[role="alert"] {
+
+    color: #dc2626;
+
+}
+
+/* =====================================
+   TRANSACTION HISTORY
+===================================== */
+
+.tp.d8 .pay8 h4 {
+
+    font-size: 17px;
+
+    margin: 22px 0 12px;
+
+    color: var(--text);
+
+}
+
+.tp.d8 .pay8-entry {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 8px;
+
+    padding: 15px;
+
+    margin-top: 12px;
+
+    background: var(--soft);
+
+    border-radius: 14px;
+
+    border: 1px solid var(--border);
+
+    font-size: 12px;
+
+    color: var(--muted);
+
+}
+
+.tp.d8 .pay8-entry b {
+
+    color: var(--text);
+
+    font-size: 14px;
+
+}
+
+.tp.d8 .pay8-entry code {
+
+    overflow-wrap: anywhere;
+
+    color: #5274ed;
+
+    font-size: 12px;
+
+    user-select: all;
+
+}
+
+/* =====================================
+   RESUME ORDER
+===================================== */
+
+.tp.d8 #recover {
+
+    padding: 30px;
+
+    margin: 10px 0 35px;
+
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+
+    border-radius: 24px;
+
+    box-shadow: 0 8px 25px
+
+        rgba(15, 23, 42, 0.05);
+
+    scroll-margin-top: 20px;
+
+}
+
+.tp.d8 #recover h2 {
+
+    color: var(--text);
+
+    font-size: 26px;
+
+    margin: 0 0 10px;
+
+}
+
+.tp.d8 #recover p {
+
+    color: var(--muted);
+
+    font-size: 15px;
+
+    max-width: none;
+
+}
+
+.tp.d8 #recover form {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+}
+
+.tp.d8 #recover input {
+
+    flex: 1;
+
+    min-width: 0;
+
+    padding: 15px;
+
+    border-radius: 13px;
+
+    border: 1px solid var(--border);
+
+    background: var(--soft);
+
+    color: var(--text);
+
+    font-size: 15px;
+
+}
+
+.tp.d8 #recover form button {
+
+    background: var(--primary);
+
+    border-radius: 13px;
+
+    padding: 15px 25px;
+
+}
+
+.tp.d8 #recover > code {
+
+    display: block;
+
+    margin-top: 20px;
+
+    color: var(--text);
+
+    overflow-wrap: anywhere;
+
+}
+
+/* =====================================
+   DASHBOARD REDESIGN
+===================================== */
+
+.tp.d8 .merchant-dashboard {
+
+    border-color: var(--border);
+
+}
+
+.tp.d8 .dashboard-header h2,
+
+.tp.d8 .history-heading h3 {
+
+    color: var(--text);
+
+}
+
+.tp.d8 .dashboard-header p,
+
+.tp.d8 .history-heading p,
+
+.tp.d8 .dashboard-updated,
+
+.tp.d8 .filter-note {
+
+    color: var(--muted);
+
+}
+
+.tp.d8 .dashboard-label {
+
+    color: #5274ed;
+
+}
+
+.tp.d8 .dashboard-refresh,
+
+.tp.d8 .dashboard-filters .search-button {
+
+    background: var(--primary);
+
+    color: white;
+
+}
+
+.tp.d8 .metric-card,
+
+.tp.d8 .history-panel {
+
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+
+    border-radius: 22px;
+
+    box-shadow: 0 8px 25px
+
+        rgba(15, 23, 42, 0.05);
+
+}
+
+.tp.d8 .metric-card h3 {
+
+    color: var(--text);
+
+}
+
+.tp.d8 .metric-card p,
+
+.tp.d8 .metric-top {
+
+    color: var(--muted);
+
+}
+
+.tp.d8 .dashboard-filters input,
+
+.tp.d8 .dashboard-filters select,
+
+.tp.d8 .dashboard-filters .clear-button {
+
+    background: var(--soft);
+
+    border-color: var(--border);
+
+    color: var(--text);
+
+}
+
+.tp.d8 .orders-table th {
+
+    background: var(--soft);
+
+    color: var(--muted);
+
+    border-color: var(--border);
+
+}
+
+.tp.d8 .orders-table td {
+
+    color: var(--text);
+
+    border-color: var(--border);
+
+}
+
+.tp.d8 .orders-table td b {
+
+    color: var(--text);
+
+}
+
+.tp.d8 .orders-table code {
+
+    background: var(--soft);
+
+    color: var(--text);
+
+}
+
+.tp.d8 .orders-table tbody tr:hover {
+
+    background: var(--soft);
+
+}
+
+.tp.d8 .dashboard-pagination span {
+
+    color: var(--muted);
+
+}
+
+.tp.d8 .dashboard-pagination button {
+
+    background: var(--soft);
+
+    color: var(--text);
+
+    border-color: var(--border);
+
+}
+
+.tp.d8 .empty-orders h3 {
+
+    color: var(--text);
+
+}
+
+/* =====================================
+   STEPS AND FOOTER
+===================================== */
+
+.tp.d8 #steps {
+
+    border-color: var(--border);
+
+    padding: 35px 0;
+
+}
+
+.tp.d8 #steps h2 {
+
+    color: var(--text);
+
+}
+
+.tp.d8 #steps .steps > div {
+
+    background: var(--surface);
+
+    padding: 20px;
+
+    border-radius: 18px;
+
+    border: 1px solid var(--border);
+
+}
+
+.tp.d8 #steps small {
+
+    color: #5274ed;
+
+}
+
+.tp.d8 #steps p {
+
+    color: var(--muted);
+
+    font-size: 15px;
+
+}
+
+.tp.d8 footer {
+
+    color: var(--text);
+
+    border-color: var(--border);
+
+}
+
+.tp.d8 footer button {
+
+    background: var(--primary);
+
+}
+
+/* =====================================
+   ANIMATIONS
+===================================== */
+
+@keyframes processingSpin {
+
+    from {
+
+        transform: rotate(0deg);
+
+    }
+
+    to {
+
+        transform: rotate(360deg);
+
+    }
+
+}
+
+@keyframes successPop {
+
+    0% {
+
+        opacity: 0;
+
+        transform: scale(0.92);
+
+    }
+
+    100% {
+
+        opacity: 1;
+
+        transform: scale(1);
+
+    }
+
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 900px) {
+
+    .tp.d8 .intro {
+
+        grid-template-columns: 1fr;
+
+        gap: 25px;
+
+    }
+
+    .tp.d8 #checkout {
+
+        max-width: none;
+
+        width: 100%;
+
+    }
+
+    .tp.d8 .intro .wallet8 {
+
+        padding: 28px;
+
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .tp.d8 {
+
+        padding: 0 16px;
+
+    }
+
+    .tp.d8 .intro {
+
+        padding: 24px 0;
+
+    }
+
+    .tp.d8 .intro .wallet8 {
+
+        border-radius: 22px;
+
+        padding: 23px;
+
+    }
+
+    .tp.d8 .wallet8 h1 {
+
+        font-size: 38px;
+
+        margin-top: 30px;
+
+    }
+
+    .tp.d8 .wallet8 p {
+
+        font-size: 15px;
+
+    }
+
+    .tp.d8 .short8 {
+
+        gap: 8px;
+
+    }
+
+    .tp.d8 .intro .short8 a {
+
+        padding: 15px 5px;
+
+        font-size: 12px;
+
+        border-radius: 15px;
+
+    }
+
+    .tp.d8 .short8 a svg {
+
+        width: 23px;
+
+        height: 23px;
+
+    }
+
+    .tp.d8 #checkout {
+
+        padding: 20px;
+
+    }
+
+    .tp.d8 #recover {
+
+        padding: 20px;
+
+    }
+
+    .tp.d8 #recover form {
+
+        flex-direction: column;
+
+    }
+
+    .tp.d8 .pay8 {
+
+        padding: 14px;
+
+    }
+
+    .tp.d8 .pay8-grid {
+
+        gap: 8px;
+
+    }
+
+    .tp.d8 .pay8 button,
+
+    .tp.d8 #checkout .pay8 button {
+
+        padding: 12px 8px;
+
+        font-size: 13px;
+
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .tp.d8 * {
+
+        animation: none !important;
+
+        transition: none !important;
+
+    }
+
+}
